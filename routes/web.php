@@ -9,3 +9,6 @@ Route::get('/', function () {
 
 Route::get('/lamar', [ApplicationController::class, 'create'])
     ->name('applications.create');
+
+Route::post('/lamar', [ApplicationController::class, 'store'])
+    ->name('applications.store');

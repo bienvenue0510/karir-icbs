@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Application;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class ApplicationController extends Controller
@@ -9,5 +12,165 @@ class ApplicationController extends Controller
     public function create(): View
     {
         return view('applications.create');
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            // Data Lamaran
+            'formasi' => ['required', 'string', 'max:255'],
+            'bidang_studi' => ['nullable', 'string', 'max:255'],
+
+            // Data Diri
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255'],
+            'phone' => ['required', 'string', 'max:30'],
+            'jenis_kelamin' => ['required', 'string', 'max:50'],
+
+            // Kualifikasi
+            'pendidikan_terakhir' => ['required', 'string', 'max:100'],
+            'aktivitas_pendidikan' => ['nullable', 'string'],
+            'rekrutmen_instansi_lain' => ['nullable', 'string'],
+            'merokok' => ['nullable', 'boolean'],
+
+            // Komitmen
+            'komitmen_masa_tugas' => ['nullable', 'string'],
+            'komitmen_tidak_mengikuti_seleksi_lain' => ['nullable', 'string'],
+
+            // Pengalaman
+            'kursus_pelatihan' => ['nullable', 'string'],
+            'pengalaman_kerja' => ['nullable', 'string'],
+            'pengalaman_organisasi' => ['nullable', 'string'],
+            'prestasi' => ['nullable', 'string'],
+            'alasan_bergabung' => ['nullable', 'string'],
+
+            // Bahasa & Media Sosial
+            'bahasa_asing' => ['nullable', 'array'],
+            'bahasa_asing.*' => ['string', 'max:100'],
+            'facebook' => ['required', 'string', 'max:255'],
+            'instagram' => ['required', 'string', 'max:255'],
+            'tiktok' => ['required', 'string', 'max:255'],
+
+            // Informasi Tambahan
+            'riwayat_penyakit' => ['nullable', 'string'],
+            'riwayat_kecelakaan' => ['nullable', 'string'],
+            'kepemilikan_kendaraan' => ['nullable', 'string', 'max:255'],
+
+            // Pernyataan Kandidat
+            'pernyataan_1' => ['accepted'],
+            'pernyataan_2' => ['accepted'],
+            'pernyataan_3' => ['accepted'],
+            'pernyataan_4' => ['accepted'],
+            'kesediaan_pembina_asrama' => ['nullable', 'string', 'max:255'],
+
+            // Berkas
+            'berkas_lamaran' => [
+                'required',
+                'file',
+                'mimes:pdf',
+                'max:10240',
+            ],
+        ]);
+
+        /*
+         * Generate kode lamaran.
+         *
+         * Contoh:
+         * APP-20260907-0001
+         */
+        $today = now()->format('Ymd');
+
+        $lastApplication = Application::whereDate('created_at', now()->toDateString())
+            ->latest('id')
+            ->first();
+
+        $sequence = $lastApplication
+            ? ((int) substr($lastApplication->application_code, -4)) + 1
+            : 1;
+
+        $applicationCode = 'APP-' . $today . '-' . str_pad(
+            $sequence,
+            4,
+            '0',
+            STR_PAD_LEFT
+        );
+
+        /*
+         * Simpan data lamaran ke MariaDB.
+         *
+         * File PDF belum dipindahkan ke Google Drive pada tahap ini.
+         * Integrasi Google Drive akan kita kerjakan setelah database
+         * submission sudah berhasil dan teruji.
+         */
+        Application::create([
+            'application_code' => $applicationCode,
+
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'phone' => $validated['phone'],
+
+            'formasi' => $validated['formasi'],
+            'bidang_studi' => $validated['bidang_studi'] ?? null,
+
+            'jenis_kelamin' => $validated['jenis_kelamin'],
+            'pendidikan_terakhir' => $validated['pendidikan_terakhir'],
+
+            'aktivitas_pendidikan' =>
+                $validated['aktivitas_pendidikan'] ?? null,
+
+            'rekrutmen_instansi_lain' =>
+                $validated['rekrutmen_instansi_lain'] ?? null,
+
+            'merokok' => $validated['merokok'] ?? null,
+
+            'komitmen_masa_tugas' =>
+                $validated['komitmen_masa_tugas'] ?? null,
+
+            'komitmen_tidak_mengikuti_seleksi_lain' =>
+                $validated['komitmen_tidak_mengikuti_seleksi_lain'] ?? null,
+
+            'kursus_pelatihan' =>
+                $validated['kursus_pelatihan'] ?? null,
+
+            'pengalaman_kerja' =>
+                $validated['pengalaman_kerja'] ?? null,
+
+            'pengalaman_organisasi' =>
+                $validated['pengalaman_organisasi'] ?? null,
+
+            'prestasi' =>
+                $validated['prestasi'] ?? null,
+
+            'alasan_bergabung' =>
+                $validated['alasan_bergabung'] ?? null,
+
+            'bahasa_asing' =>
+                $validated['bahasa_asing'] ?? null,
+
+            'facebook' => $validated['facebook'],
+            'instagram' => $validated['instagram'],
+            'tiktok' => $validated['tiktok'],
+
+            'riwayat_penyakit' =>
+                $validated['riwayat_penyakit'] ?? null,
+
+            'riwayat_kecelakaan' =>
+                $validated['riwayat_kecelakaan'] ?? null,
+
+            'kepemilikan_kendaraan' =>
+                $validated['kepemilikan_kendaraan'] ?? null,
+
+            'pernyataan_kandidat' => true,
+
+            'kesediaan_pembina_asrama' =>
+                $validated['kesediaan_pembina_asrama'] ?? null,
+        ]);
+
+        return redirect()
+            ->route('applications.create')
+            ->with(
+                'success',
+                'Lamaran berhasil dikirim dengan kode ' . $applicationCode . '.'
+            );
     }
 }
