@@ -5,7 +5,10 @@ namespace App\Http\Controllers;
 use App\Models\Application;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
+use Illuminate\Support\Str;
 
 class ApplicationController extends Controller
 {
@@ -76,11 +79,14 @@ class ApplicationController extends Controller
          * Generate kode lamaran.
          *
          * Contoh:
-         * APP-20260907-0001
+         * APP-20260908-0001
          */
         $today = now()->format('Ymd');
 
-        $lastApplication = Application::whereDate('created_at', now()->toDateString())
+        $lastApplication = Application::whereDate(
+            'created_at',
+            now()->toDateString()
+        )
             ->latest('id')
             ->first();
 
@@ -97,12 +103,8 @@ class ApplicationController extends Controller
 
         /*
          * Simpan data lamaran ke MariaDB.
-         *
-         * File PDF belum dipindahkan ke Google Drive pada tahap ini.
-         * Integrasi Google Drive akan kita kerjakan setelah database
-         * submission sudah berhasil dan teruji.
          */
-        Application::create([
+        $application = Application::create([
             'application_code' => $applicationCode,
 
             'name' => $validated['name'],
@@ -166,11 +168,77 @@ class ApplicationController extends Controller
                 $validated['kesediaan_pembina_asrama'] ?? null,
         ]);
 
+        /*
+         * Kirim PDF ke Google Apps Script.
+         */
+        $file = $request->file('berkas_lamaran');
+
+        $safeName = Str::slug($validated['name']);
+
+        $fileName = $applicationCode . '_' . $safeName . '.pdf';
+
+        try {
+            $response = Http::timeout(120)
+                ->post(
+                    config('services.google_apps_script.url'),
+                    [
+                        'application_code' => $applicationCode,
+                        'name' => $validated['name'],
+                        'formasi' => $validated['formasi'],
+                        'file_name' => $fileName,
+                        'file_base64' => base64_encode(
+                            $file->get()
+                        ),
+                    ]
+                );
+
+            $driveResult = $response->json();
+
+            if (
+                !$response->successful() ||
+                !($driveResult['success'] ?? false)
+            ) {
+                Log::error(
+                    'Google Apps Script gagal menerima PDF.',
+                    [
+                        'application_code' => $applicationCode,
+                        'response' => $driveResult,
+                    ]
+                );
+
+                return redirect()
+                    ->route('applications.create')
+                    ->with(
+                        'error',
+                        'Data lamaran berhasil disimpan, tetapi berkas PDF gagal dikirim ke Google Drive. Silakan hubungi admin.'
+                    );
+            }
+
+        } catch (\Throwable $e) {
+
+            Log::error(
+                'Gagal mengirim PDF ke Google Apps Script.',
+                [
+                    'application_code' => $applicationCode,
+                    'error' => $e->getMessage(),
+                ]
+            );
+
+            return redirect()
+                ->route('applications.create')
+                ->with(
+                    'error',
+                    'Data lamaran berhasil disimpan, tetapi terjadi kendala saat mengirim berkas PDF. Silakan hubungi admin.'
+                );
+        }
+
         return redirect()
             ->route('applications.create')
             ->with(
                 'success',
-                'Lamaran berhasil dikirim dengan kode ' . $applicationCode . '.'
+                'Lamaran berhasil dikirim dengan kode ' .
+                $applicationCode .
+                '.'
             );
     }
 }
