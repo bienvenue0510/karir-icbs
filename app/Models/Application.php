@@ -34,6 +34,8 @@ class Application extends Model
         'kepemilikan_kendaraan',
         'pernyataan_kandidat',
         'kesediaan_pembina_asrama',
+        'drive_file_id',
+        'drive_file_url',
     ];
 
     protected function casts(): array

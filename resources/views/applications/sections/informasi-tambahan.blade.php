@@ -49,8 +49,12 @@
 
         {{-- Kepemilikan Kendaraan --}}
         <div>
-            <label for="kepemilikan_kendaraan" class="block text-sm font-medium text-slate-700">
+            <label
+                for="kepemilikan_kendaraan"
+                class="text-sm font-medium text-slate-700"
+            >
                 Kepemilikan kendaraan bermotor
+                <span class="text-red-500">*</span>
             </label>
 
             <input
@@ -58,6 +62,7 @@
                 id="kepemilikan_kendaraan"
                 name="kepemilikan_kendaraan"
                 placeholder="Contoh: Sepeda motor / Mobil / Tidak memiliki"
+                required
                 class="mt-2 block w-full rounded-xl border border-slate-300 px-4 py-3 text-sm shadow-sm focus:border-[#17365D] focus:outline-none focus:ring-2 focus:ring-[#17365D]/10"
             >
         </div>

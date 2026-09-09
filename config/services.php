@@ -37,6 +37,6 @@ return [
 
     'google_apps_script' => [
         'url' => env('GOOGLE_APPS_SCRIPT_URL'),
+        'token' => env('GOOGLE_APPS_SCRIPT_TOKEN'),
     ],
-
 ];
