@@ -50,6 +50,7 @@ class ApplicationController extends Controller
             // Bahasa & Media Sosial
             'bahasa_asing' => ['nullable', 'array'],
             'bahasa_asing.*' => ['string', 'max:100'],
+            'bahasa_asing_lainnya' => ['nullable', 'string', 'max:100'],
             'facebook' => ['required', 'string', 'max:255'],
             'instagram' => ['required', 'string', 'max:255'],
             'tiktok' => ['required', 'string', 'max:255'],
@@ -57,7 +58,7 @@ class ApplicationController extends Controller
             // Informasi Tambahan
             'riwayat_penyakit' => ['nullable', 'string'],
             'riwayat_kecelakaan' => ['nullable', 'string'],
-            'kepemilikan_kendaraan' => ['required', 'string', 'max:255'],
+            'kepemilikan_kendaraan' => ['nullable', 'string', 'max:255'],
 
             // Pernyataan Kandidat
             'pernyataan_1' => ['accepted'],
@@ -67,6 +68,13 @@ class ApplicationController extends Controller
             'kesediaan_pembina_asrama' => ['nullable', 'string', 'max:255'],
 
             // Berkas
+            'foto_diri' => [
+                'required',
+                'file',
+                'mimes:jpg,jpeg,png',
+                'max:10240',
+            ],
+
             'berkas_lamaran' => [
                 'required',
                 'file',
@@ -74,6 +82,21 @@ class ApplicationController extends Controller
                 'max:10240',
             ],
         ]);
+
+        $bahasaAsing = $validated['bahasa_asing'] ?? [];
+
+        if (in_array('Other', $bahasaAsing, true)) {
+            $bahasaAsing = array_values(
+                array_filter(
+                    $bahasaAsing,
+                    fn ($bahasa) => $bahasa !== 'Other'
+                )
+            );
+
+            if (!empty($validated['bahasa_asing_lainnya'])) {
+                $bahasaAsing[] = trim($validated['bahasa_asing_lainnya']);
+            }
+        }
 
         /*
          * Generate kode lamaran.
@@ -143,8 +166,7 @@ class ApplicationController extends Controller
             'alasan_bergabung' =>
                 $validated['alasan_bergabung'] ?? null,
 
-            'bahasa_asing' =>
-                $validated['bahasa_asing'] ?? null,
+            'bahasa_asing' => $bahasaAsing,
 
             'facebook' => $validated['facebook'],
             'instagram' => $validated['instagram'],
@@ -166,15 +188,39 @@ class ApplicationController extends Controller
         ]);
 
         /*
-         * Kirim seluruh data lamaran + PDF
-         * ke Google Apps Script.
+         * Siapkan file foto diri.
          */
-        $file = $request->file('berkas_lamaran');
+        $fotoDiri = $request->file('foto_diri');
 
         $safeName = Str::slug($validated['name']);
 
-        $fileName = $applicationCode . '_' . $safeName . '.pdf';
+        $fotoExtension = $fotoDiri->getClientOriginalExtension();
 
+        $fotoFileName =
+            $applicationCode . '_' .
+            $safeName .
+            '_FOTO.' .
+            $fotoExtension;
+
+        /*
+         * Siapkan file berkas lamaran.
+         */
+        $berkasLamaran = $request->file('berkas_lamaran');
+
+        $berkasFileName =
+            $applicationCode . '_' .
+            $safeName .
+            '.pdf';
+
+        /*
+         * Kirim seluruh data lamaran + foto + PDF
+         * ke Google Apps Script.
+         *
+         * Apps Script baru akan menangani:
+         * - Foto diri → Google Drive
+         * - Berkas lamaran → Google Drive
+         * - Data pelamar → Google Sheets
+         */
         try {
             $response = Http::timeout(120)
                 ->post(
@@ -237,8 +283,7 @@ class ApplicationController extends Controller
                             $validated['alasan_bergabung'] ?? null,
 
                         // Bahasa & Media Sosial
-                        'bahasa_asing' =>
-                            $validated['bahasa_asing'] ?? [],
+                        'bahasa_asing' => $bahasaAsing,
 
                         'facebook' => $validated['facebook'],
                         'instagram' => $validated['instagram'],
@@ -261,11 +306,18 @@ class ApplicationController extends Controller
                         // Pernyataan Kandidat
                         'pernyataan_kandidat' => true,
 
-                        // Berkas
-                        'file_name' => $fileName,
+                        // Foto Diri
+                        'foto_file_name' => $fotoFileName,
+
+                        'foto_file_base64' => base64_encode(
+                            $fotoDiri->get()
+                        ),
+
+                        // Berkas Lamaran
+                        'file_name' => $berkasFileName,
 
                         'file_base64' => base64_encode(
-                            $file->get()
+                            $berkasLamaran->get()
                         ),
                     ]
                 );
@@ -273,15 +325,14 @@ class ApplicationController extends Controller
             $driveResult = $response->json();
 
             /*
-             * Pastikan Apps Script benar-benar berhasil
-             * sebelum menyimpan referensi Google Drive.
+             * Pastikan Apps Script benar-benar berhasil.
              */
             if (
                 !$response->successful() ||
                 !($driveResult['success'] ?? false)
             ) {
                 Log::error(
-                    'Google Apps Script gagal menerima PDF.',
+                    'Google Apps Script gagal memproses lamaran.',
                     [
                         'application_code' => $applicationCode,
                         'response' => $driveResult,
@@ -292,13 +343,12 @@ class ApplicationController extends Controller
                     ->route('applications.create')
                     ->with(
                         'error',
-                        'Data lamaran berhasil disimpan, tetapi berkas PDF gagal dikirim ke Google Drive. Silakan hubungi admin.'
+                        'Data lamaran berhasil disimpan, tetapi berkas gagal dikirim ke Google Drive. Silakan hubungi admin.'
                     );
             }
 
             /*
-             * Simpan referensi file Google Drive
-             * ke MariaDB.
+             * Simpan referensi berkas lamaran ke MariaDB.
              */
             $application->update([
                 'drive_file_id' =>
@@ -321,7 +371,7 @@ class ApplicationController extends Controller
                 ->route('applications.create')
                 ->with(
                     'error',
-                    'Data lamaran berhasil disimpan, tetapi terjadi kendala saat mengirim berkas PDF. Silakan hubungi admin.'
+                    'Data lamaran berhasil disimpan, tetapi terjadi kendala saat mengirim berkas. Silakan hubungi admin.'
                 );
         }
 
@@ -329,9 +379,7 @@ class ApplicationController extends Controller
             ->route('applications.create')
             ->with(
                 'success',
-                'Lamaran berhasil dikirim dengan kode ' .
-                $applicationCode .
-                '.'
+                'Terimakasih telah mengisi formulir rekrutmen pegawai ICBS Payakumbuh, panggilan wawancara bisa dilakukan sewaktu-waktu bila tersedia lowongan dan pelamar memenuhi kualifikasi yang dibutuhkan (Info Lanjut: 085297487511)'
             );
     }
 }

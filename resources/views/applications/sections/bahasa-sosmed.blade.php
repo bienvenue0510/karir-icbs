@@ -19,6 +19,7 @@
 
         <div class="mt-3 grid gap-3 sm:grid-cols-2 md:grid-cols-3">
 
+            {{-- Arab --}}
             <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 p-3 transition hover:bg-slate-50">
                 <input
                     type="checkbox"
@@ -29,6 +30,7 @@
                 <span class="text-sm text-slate-700">Arab</span>
             </label>
 
+            {{-- Inggris --}}
             <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 p-3 transition hover:bg-slate-50">
                 <input
                     type="checkbox"
@@ -39,6 +41,7 @@
                 <span class="text-sm text-slate-700">Inggris</span>
             </label>
 
+            {{-- Mandarin --}}
             <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 p-3 transition hover:bg-slate-50">
                 <input
                     type="checkbox"
@@ -49,6 +52,7 @@
                 <span class="text-sm text-slate-700">Mandarin</span>
             </label>
 
+            {{-- Jepang --}}
             <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 p-3 transition hover:bg-slate-50">
                 <input
                     type="checkbox"
@@ -59,9 +63,11 @@
                 <span class="text-sm text-slate-700">Jepang</span>
             </label>
 
+            {{-- Lainnya --}}
             <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 p-3 transition hover:bg-slate-50">
                 <input
                     type="checkbox"
+                    id="bahasa_asing_lainnya"
                     name="bahasa_asing[]"
                     value="Other"
                     class="h-4 w-4 rounded border-slate-300 text-[#17365D] focus:ring-[#17365D]"
@@ -70,7 +76,32 @@
             </label>
 
         </div>
+
+
+        {{-- Input Bahasa Lainnya --}}
+        <div
+            id="bahasa-lainnya-wrapper"
+            class="mt-4 hidden"
+        >
+            <label
+                for="bahasa_asing_lainnya_input"
+                class="block text-sm font-medium text-slate-700"
+            >
+                Sebutkan bahasa lainnya
+                <span class="text-[#F15A24]">*</span>
+            </label>
+
+            <input
+                type="text"
+                id="bahasa_asing_lainnya_input"
+                name="bahasa_asing_lainnya"
+                placeholder="Contoh: Korea, Prancis, Jerman, dll."
+                class="mt-2 block w-full rounded-xl border border-slate-300 px-4 py-3 text-sm shadow-sm focus:border-[#17365D] focus:outline-none focus:ring-2 focus:ring-[#17365D]/10"
+            >
+        </div>
+
     </div>
+
 
     {{-- Media Sosial --}}
     <div class="mt-8 grid gap-6 md:grid-cols-3">
@@ -127,4 +158,33 @@
         </div>
 
     </div>
+
 </section>
+
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+
+        const checkboxLainnya = document.getElementById('bahasa_asing_lainnya');
+        const wrapperLainnya = document.getElementById('bahasa-lainnya-wrapper');
+        const inputLainnya = document.getElementById('bahasa_asing_lainnya_input');
+
+        function toggleBahasaLainnya() {
+
+            const aktif = checkboxLainnya.checked;
+
+            wrapperLainnya.classList.toggle('hidden', !aktif);
+
+            inputLainnya.required = aktif;
+
+            if (!aktif) {
+                inputLainnya.value = '';
+            }
+        }
+
+        checkboxLainnya.addEventListener('change', toggleBahasaLainnya);
+
+        toggleBahasaLainnya();
+
+    });
+</script>

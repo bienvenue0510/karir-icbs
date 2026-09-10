@@ -4,6 +4,7 @@
     <div class="mb-6 border-b border-slate-200 pb-4">
         <h2 class="text-xl font-semibold text-[#17365D]">
             Pernyataan Kandidat
+            <span class="text-[#F15A24]">*</span>
         </h2>
 
         <p class="mt-1 text-sm text-slate-500">

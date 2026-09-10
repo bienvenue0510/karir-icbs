@@ -15,7 +15,10 @@
 
         {{-- Riwayat Penyakit --}}
         <div>
-            <label for="riwayat_penyakit" class="block text-sm font-medium text-slate-700">
+            <label
+                for="riwayat_penyakit"
+                class="block text-sm font-medium text-slate-700"
+            >
                 Apakah anda memiliki riwayat penyakit?
                 <span class="text-[#F15A24]">*</span>
             </label>
@@ -30,9 +33,13 @@
             ></textarea>
         </div>
 
+
         {{-- Riwayat Kecelakaan --}}
         <div>
-            <label for="riwayat_kecelakaan" class="block text-sm font-medium text-slate-700">
+            <label
+                for="riwayat_kecelakaan"
+                class="block text-sm font-medium text-slate-700"
+            >
                 Pernahkah Anda mengalami kecelakaan berat?
                 <span class="text-[#F15A24]">*</span>
             </label>
@@ -47,29 +54,44 @@
             ></textarea>
         </div>
 
+
         {{-- Kepemilikan Kendaraan --}}
         <div>
             <label
                 for="kepemilikan_kendaraan"
-                class="text-sm font-medium text-slate-700"
+                class="block text-sm font-medium text-slate-700"
             >
                 Kepemilikan kendaraan bermotor
-                <span class="text-red-500">*</span>
             </label>
 
-            <input
-                type="text"
+            <select
                 id="kepemilikan_kendaraan"
                 name="kepemilikan_kendaraan"
-                placeholder="Contoh: Sepeda motor / Mobil / Tidak memiliki"
-                required
-                class="mt-2 block w-full rounded-xl border border-slate-300 px-4 py-3 text-sm shadow-sm focus:border-[#17365D] focus:outline-none focus:ring-2 focus:ring-[#17365D]/10"
+                class="mt-2 block w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-700 shadow-sm focus:border-[#17365D] focus:outline-none focus:ring-2 focus:ring-[#17365D]/10"
             >
+                <option value="">Pilih jawaban</option>
+                <option value="Sepeda motor">
+                    Sepeda motor
+                </option>
+                <option value="Mobil">
+                    Mobil
+                </option>
+                <option value="Sepeda motor dan mobil">
+                    Sepeda motor dan mobil
+                </option>
+                <option value="Tidak memiliki kendaraan">
+                    Tidak memiliki kendaraan
+                </option>
+            </select>
         </div>
+
 
         {{-- Kesediaan Pembina Asrama --}}
         <div>
-            <label for="kesediaan_pembina_asrama" class="block text-sm font-medium text-slate-700">
+            <label
+                for="kesediaan_pembina_asrama"
+                class="block text-sm font-medium text-slate-700"
+            >
                 Kesediaan menjadi Pembina Asrama
                 <span class="text-[#F15A24]">*</span>
             </label>
@@ -81,12 +103,23 @@
                 class="mt-2 block w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-700 shadow-sm focus:border-[#17365D] focus:outline-none focus:ring-2 focus:ring-[#17365D]/10"
             >
                 <option value="">Pilih jawaban</option>
-                <option value="Bersedia">Bersedia</option>
-                <option value="Belum bersedia">Belum bersedia</option>
-                <option value="Akan mempertimbangkan">Akan mempertimbangkan</option>
+
+                <option value="Bersedia">
+                    Bersedia
+                </option>
+
+                <option value="Belum bersedia">
+                    Belum bersedia
+                </option>
+
+                <option value="Akan mempertimbangkan">
+                    Akan mempertimbangkan
+                </option>
+
                 <option value="Telah mendaftar sebagai Pembina Asrama">
                     Telah mendaftar sebagai Pembina Asrama
                 </option>
+
                 <option value="Tidak mendaftar untuk bertugas di asrama">
                     Tidak mendaftar untuk bertugas di asrama
                 </option>

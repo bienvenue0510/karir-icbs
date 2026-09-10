@@ -39,7 +39,6 @@
                 />
             </svg>
 
-
             {{-- Doodle kanan atas --}}
             <svg
                 class="absolute -right-10 top-28 h-72 w-72 text-[#F15A24]/15"
@@ -77,7 +76,6 @@
                 />
             </svg>
 
-
             {{-- Doodle kiri tengah --}}
             <svg
                 class="absolute -left-16 top-[48%] h-60 w-60 text-[#F15A24]/15"
@@ -109,7 +107,6 @@
                 />
             </svg>
 
-
             {{-- Doodle kanan tengah --}}
             <svg
                 class="absolute -right-12 top-[52%] h-64 w-64 text-[#17365D]/15"
@@ -140,7 +137,6 @@
                     stroke-width="3"
                 />
             </svg>
-
 
             {{-- Doodle kiri bawah --}}
             <svg
@@ -181,7 +177,6 @@
                     stroke-width="3"
                 />
             </svg>
-
 
             {{-- Doodle kanan bawah --}}
             <svg
@@ -226,7 +221,6 @@
                 />
             </svg>
 
-
             {{-- Doodle kecil kiri --}}
             <svg
                 class="absolute left-[7%] top-[30%] h-28 w-28 text-[#17365D]/15"
@@ -250,7 +244,6 @@
                 />
             </svg>
 
-
             {{-- Doodle kecil kanan --}}
             <svg
                 class="absolute right-[7%] bottom-[28%] h-32 w-32 text-[#F15A24]/15"
@@ -273,7 +266,6 @@
                 />
             </svg>
 
-
             {{-- Titik dekoratif --}}
             <div class="absolute left-[12%] top-[38%] h-2 w-2 rounded-full bg-[#F15A24]/15"></div>
             <div class="absolute left-[15%] top-[41%] h-1.5 w-1.5 rounded-full bg-[#17365D]/15"></div>
@@ -289,32 +281,30 @@
             {{-- Header --}}
             <div class="relative mb-10 overflow-hidden rounded-2xl bg-[#021732] shadow-lg">
 
-                {{-- Logo --}}
-                <div class="absolute left-5 top-5 z-10 sm:left-7 sm:top-7 lg:left-9 lg:top-9">
-                    <img
-                        src="{{ asset('pictures/sdm.jpeg') }}"
-                        alt="Logo SDM ICBS"
-                        class="h-18 w-18 object-contain sm:h-[84px] sm:w-[84px] lg:h-24 lg:w-24"
-                    >
-                </div>
+                <div class="grid min-h-[280px] items-center lg:grid-cols-[0.9fr_1.1fr]">
 
-                {{-- Header Content --}}
-                <div class="flex min-h-[230px] items-center justify-center px-6 py-14 sm:min-h-[250px] sm:px-10 lg:min-h-[270px] lg:px-16">
+                    {{-- Logo --}}
+                    <div class="flex items-center justify-center px-8 py-10 sm:px-12 lg:min-h-[280px] lg:border-r lg:border-white/15 lg:px-14">
 
-                    <div class="w-full text-center">
+                        <img
+                            src="{{ asset('pictures/sdm.png') }}"
+                            alt="Logo SDM ICBS"
+                            class="h-28 w-auto object-contain sm:h-32 lg:h-36"
+                        >
 
-                        <p class="mb-3 text-sm font-semibold uppercase tracking-widest text-[#F15A24]">
-                            Karir ICBS
+                    </div>
+
+
+                    {{-- Header Content --}}
+                    <div class="px-6 pb-12 text-center sm:px-10 lg:px-14 lg:py-12 lg:text-left">
+
+                        <p class="mb-3 text-lg font-semibold uppercase tracking-widest text-[#F15A24] sm:text-xl lg:text-3xl">
+                            Form Registrasi
                         </p>
 
                         <h1 class="text-3xl font-bold tracking-tight text-white sm:text-4xl lg:text-5xl">
-                            Form Lamaran
+                            Calon Pegawai ICBS
                         </h1>
-
-                        <p class="mx-auto mt-4 max-w-2xl text-base leading-7 text-white/80">
-                            Silakan lengkapi seluruh data yang diperlukan untuk mengajukan lamaran
-                            bergabung bersama ICBS Payakumbuh.
-                        </p>
 
                     </div>
 
@@ -322,48 +312,50 @@
 
             </div>
 
+
             {{-- Success Message --}}
-                @if (session('success'))
-                    <div class="mb-6 rounded-2xl border border-green-200 bg-green-50 px-6 py-5 shadow-sm">
-                        <div class="flex items-start gap-4">
+            @if (session('success'))
+                <div class="mb-6 rounded-2xl border border-green-200 bg-green-50 px-6 py-5 shadow-sm">
+                    <div class="flex items-start gap-4">
 
-                            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-green-100 text-green-600">
-                                <svg
-                                    class="h-5 w-5"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    stroke-width="2"
-                                    viewBox="0 0 24 24"
-                                >
-                                    <path
-                                        stroke-linecap="round"
-                                        stroke-linejoin="round"
-                                        d="M5 13l4 4L19 7"
-                                    />
-                                </svg>
-                            </div>
-
-                            <div>
-                                <h2 class="text-base font-semibold text-green-800">
-                                    Lamaran Berhasil Dikirim
-                                </h2>
-
-                                <p class="mt-1 text-sm leading-6 text-green-700">
-                                    {{ session('success') }}
-                                </p>
-                            </div>
-
+                        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-green-100 text-green-600">
+                            <svg
+                                class="h-5 w-5"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                viewBox="0 0 24 24"
+                            >
+                                <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    d="M5 13l4 4L19 7"
+                                />
+                            </svg>
                         </div>
+
+                        <div>
+                            <h2 class="text-base font-semibold text-green-800">
+                                Lamaran Berhasil Dikirim
+                            </h2>
+
+                            <p class="mt-1 text-sm leading-6 text-green-700">
+                                {{ session('success') }}
+                            </p>
+                        </div>
+
                     </div>
-                @endif
+                </div>
+            @endif
+
 
             {{-- Form Container --}}
-                <form
-                    action="{{ route('applications.store') }}"
-                    method="POST"
-                    enctype="multipart/form-data"
-                    class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200 sm:p-8 lg:p-10"
-                >
+            <form
+                action="{{ route('applications.store') }}"
+                method="POST"
+                enctype="multipart/form-data"
+                class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200 sm:p-8 lg:p-10"
+            >
 
                 @csrf
 
