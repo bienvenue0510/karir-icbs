@@ -94,7 +94,9 @@ class ApplicationController extends Controller
             );
 
             if (!empty($validated['bahasa_asing_lainnya'])) {
-                $bahasaAsing[] = trim($validated['bahasa_asing_lainnya']);
+                $bahasaAsing[] = trim(
+                    $validated['bahasa_asing_lainnya']
+                );
             }
         }
 
@@ -111,7 +113,10 @@ class ApplicationController extends Controller
             ->first();
 
         $sequence = $lastApplication
-            ? ((int) substr($lastApplication->application_code, -4)) + 1
+            ? ((int) substr(
+                $lastApplication->application_code,
+                -4
+            )) + 1
             : 1;
 
         $applicationCode = 'APP-' . $today . '-' . str_pad(
@@ -127,15 +132,19 @@ class ApplicationController extends Controller
         $application = Application::create([
             'application_code' => $applicationCode,
 
+            // Data Diri
             'name' => $validated['name'],
             'email' => $validated['email'],
             'phone' => $validated['phone'],
+            'jenis_kelamin' => $validated['jenis_kelamin'],
 
+            // Data Lamaran
             'formasi' => $validated['formasi'],
             'bidang_studi' => $validated['bidang_studi'] ?? null,
 
-            'jenis_kelamin' => $validated['jenis_kelamin'],
-            'pendidikan_terakhir' => $validated['pendidikan_terakhir'],
+            // Kualifikasi
+            'pendidikan_terakhir' =>
+                $validated['pendidikan_terakhir'],
 
             'aktivitas_pendidikan' =>
                 $validated['aktivitas_pendidikan'] ?? null,
@@ -143,14 +152,19 @@ class ApplicationController extends Controller
             'rekrutmen_instansi_lain' =>
                 $validated['rekrutmen_instansi_lain'] ?? null,
 
-            'merokok' => $validated['merokok'] ?? null,
+            'merokok' =>
+                $validated['merokok'] ?? null,
 
+            // Komitmen
             'komitmen_masa_tugas' =>
                 $validated['komitmen_masa_tugas'] ?? null,
 
             'komitmen_tidak_mengikuti_seleksi_lain' =>
-                $validated['komitmen_tidak_mengikuti_seleksi_lain'] ?? null,
+                $validated[
+                    'komitmen_tidak_mengikuti_seleksi_lain'
+                ] ?? null,
 
+            // Pengalaman
             'kursus_pelatihan' =>
                 $validated['kursus_pelatihan'] ?? null,
 
@@ -166,12 +180,14 @@ class ApplicationController extends Controller
             'alasan_bergabung' =>
                 $validated['alasan_bergabung'] ?? null,
 
+            // Bahasa & Media Sosial
             'bahasa_asing' => $bahasaAsing,
 
             'facebook' => $validated['facebook'],
             'instagram' => $validated['instagram'],
             'tiktok' => $validated['tiktok'],
 
+            // Informasi Tambahan
             'riwayat_penyakit' =>
                 $validated['riwayat_penyakit'] ?? null,
 
@@ -181,6 +197,7 @@ class ApplicationController extends Controller
             'kepemilikan_kendaraan' =>
                 $validated['kepemilikan_kendaraan'] ?? null,
 
+            // Pernyataan
             'pernyataan_kandidat' => true,
 
             'kesediaan_pembina_asrama' =>
@@ -216,7 +233,7 @@ class ApplicationController extends Controller
          * Kirim seluruh data lamaran + foto + PDF
          * ke Google Apps Script.
          *
-         * Apps Script baru akan menangani:
+         * Apps Script menangani:
          * - Foto diri → Google Drive
          * - Berkas lamaran → Google Drive
          * - Data pelamar → Google Sheets
@@ -348,9 +365,18 @@ class ApplicationController extends Controller
             }
 
             /*
-             * Simpan referensi berkas lamaran ke MariaDB.
+             * Simpan referensi foto dan berkas lamaran
+             * dari Google Drive ke MariaDB.
              */
             $application->update([
+                // Pas Foto
+                'foto_file_id' =>
+                    $driveResult['foto_file_id'] ?? null,
+
+                'foto_file_url' =>
+                    $driveResult['foto_file_url'] ?? null,
+
+                // Berkas PDF
                 'drive_file_id' =>
                     $driveResult['file_id'] ?? null,
 

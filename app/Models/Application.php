@@ -8,32 +8,56 @@ class Application extends Model
 {
     protected $fillable = [
         'application_code',
+
+        // Data Diri
         'name',
         'email',
         'phone',
+        'jenis_kelamin',
+
+        // Data Lamaran
         'formasi',
         'bidang_studi',
-        'jenis_kelamin',
+
+        // Pendidikan
         'pendidikan_terakhir',
         'aktivitas_pendidikan',
+
+        // Kualifikasi & Rekrutmen
         'rekrutmen_instansi_lain',
         'merokok',
+
+        // Komitmen
         'komitmen_masa_tugas',
         'komitmen_tidak_mengikuti_seleksi_lain',
+
+        // Pengalaman & Prestasi
         'kursus_pelatihan',
         'pengalaman_kerja',
         'pengalaman_organisasi',
         'prestasi',
         'alasan_bergabung',
+
+        // Bahasa & Media Sosial
         'bahasa_asing',
         'facebook',
         'instagram',
         'tiktok',
+
+        // Informasi Tambahan
         'riwayat_penyakit',
         'riwayat_kecelakaan',
         'kepemilikan_kendaraan',
+
+        // Pernyataan
         'pernyataan_kandidat',
         'kesediaan_pembina_asrama',
+
+        // Pas Foto
+        'foto_file_id',
+        'foto_file_url',
+
+        // Berkas Lamaran
         'drive_file_id',
         'drive_file_url',
     ];

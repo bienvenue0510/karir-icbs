@@ -12,8 +12,6 @@
 
     @include('sections.jobs')
 
-    @include('sections.process')
-
     @include('sections.benefits')
 
     @include('sections.cta')
