@@ -38,10 +38,89 @@
             </select>
         </div>
 
+        {{-- Nama Institusi Pendidikan --}}
+        <div>
+            <label for="nama_institusi_pendidikan" class="block text-sm font-medium text-slate-700">
+                Nama Institusi Pendidikan Terakhir
+                <span class="text-[#F15A24]">*</span>
+            </label>
+
+            <input
+                type="text"
+                id="nama_institusi_pendidikan"
+                name="nama_institusi_pendidikan"
+                required
+                placeholder="Contoh: Universitas Negeri Padang"
+                class="mt-2 block w-full rounded-xl border border-slate-300 px-4 py-3 text-sm shadow-sm focus:border-[#17365D] focus:outline-none focus:ring-2 focus:ring-[#17365D]/10"
+            >
+        </div>
+
+        {{-- Program Studi / Jurusan --}}
+        <div>
+            <label for="program_studi_pendidikan" class="block text-sm font-medium text-slate-700">
+                Program Studi/Jurusan Pendidikan Terakhir
+                <span class="text-[#F15A24]">*</span>
+            </label>
+
+            <input
+                type="text"
+                id="program_studi_pendidikan"
+                name="program_studi_pendidikan"
+                required
+                placeholder="Contoh: Syari'ah Islamiyyah"
+                class="mt-2 block w-full rounded-xl border border-slate-300 px-4 py-3 text-sm shadow-sm focus:border-[#17365D] focus:outline-none focus:ring-2 focus:ring-[#17365D]/10"
+            >
+        </div>
+
+        {{-- IPK --}}
+        <div
+            id="ipk_wrapper"
+            class="hidden"
+        >
+            <label for="ipk" class="block text-sm font-medium text-slate-700">
+                IPK
+                <span class="text-[#F15A24]">*</span>
+            </label>
+
+            <input
+                type="number"
+                id="ipk"
+                name="ipk"
+                min="0"
+                max="4"
+                step="0.01"
+                placeholder="Contoh: 3.75"
+                class="mt-2 block w-full rounded-xl border border-slate-300 px-4 py-3 text-sm shadow-sm focus:border-[#17365D] focus:outline-none focus:ring-2 focus:ring-[#17365D]/10"
+            >
+
+            <p class="mt-2 text-xs text-slate-500">
+                Masukkan IPK antara 0.00 sampai 4.00.
+            </p>
+        </div>
+
+        {{-- Tahun Penerbitan Ijazah --}}
+        <div>
+            <label for="tahun_penerbitan_ijazah" class="block text-sm font-medium text-slate-700">
+                Tahun Penerbitan Ijazah Terakhir
+                <span class="text-[#F15A24]">*</span>
+            </label>
+
+            <input
+                type="number"
+                id="tahun_penerbitan_ijazah"
+                name="tahun_penerbitan_ijazah"
+                required
+                min="1900"
+                max="{{ now()->year }}"
+                placeholder="Contoh: {{ now()->year }}"
+                class="mt-2 block w-full rounded-xl border border-slate-300 px-4 py-3 text-sm shadow-sm focus:border-[#17365D] focus:outline-none focus:ring-2 focus:ring-[#17365D]/10"
+            >
+        </div>
+
         {{-- Aktivitas Pendidikan --}}
         <div>
             <label for="aktivitas_pendidikan" class="block text-sm font-medium text-slate-700">
-                Aktivitas pendidikan
+                Aktivitas Pendidikan
                 <span class="text-[#F15A24]">*</span>
             </label>
 
@@ -67,7 +146,7 @@
         {{-- Rekrutmen Instansi Lain --}}
         <div>
             <label for="rekrutmen_instansi_lain" class="block text-sm font-medium text-slate-700">
-                Rekrutmen di instansi lain
+                Rekrutmen Di Instansi Lain
                 <span class="text-[#F15A24]">*</span>
             </label>
 
@@ -90,7 +169,7 @@
         {{-- Merokok --}}
         <div>
             <label for="merokok" class="block text-sm font-medium text-slate-700">
-                Apakah saudara merokok?
+                Apakah Saudara Merokok?
                 <span class="text-[#F15A24]">*</span>
             </label>
 
@@ -108,3 +187,51 @@
 
     </div>
 </section>
+
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+
+        const pendidikan = document.getElementById('pendidikan_terakhir');
+        const aktivitasPendidikan = document.getElementById('aktivitas_pendidikan');
+
+        const ipkWrapper = document.getElementById('ipk_wrapper');
+        const ipk = document.getElementById('ipk');
+
+        function updateIpkField() {
+
+            const pendidikanDenganIpk = [
+                'Doktoral (S3)',
+                'Magister (S2)',
+                'Sarjana (S1)',
+                'Profesi',
+                'Diploma'
+            ];
+
+            const isSudahMenyelesaikanStudi =
+                aktivitasPendidikan.value === 'Sudah menyelesaikan studi';
+
+            const isPendidikanDenganIpk =
+                pendidikanDenganIpk.includes(pendidikan.value);
+
+            if (isSudahMenyelesaikanStudi && isPendidikanDenganIpk) {
+
+                ipkWrapper.classList.remove('hidden');
+                ipk.required = true;
+
+            } else {
+
+                ipkWrapper.classList.add('hidden');
+                ipk.required = false;
+                ipk.value = '';
+
+            }
+        }
+
+        pendidikan.addEventListener('change', updateIpkField);
+        aktivitasPendidikan.addEventListener('change', updateIpkField);
+
+        updateIpkField();
+
+    });
+</script>

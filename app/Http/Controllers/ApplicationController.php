@@ -7,8 +7,10 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
+use Illuminate\Validation\Rule;
 
 class ApplicationController extends Controller
 {
@@ -26,15 +28,70 @@ class ApplicationController extends Controller
 
             // Data Diri
             'name' => ['required', 'string', 'max:255'],
+            'tempat_lahir' => ['required', 'string', 'max:255'],
+            'tanggal_lahir' => ['required', 'date'],
             'email' => ['required', 'email', 'max:255'],
             'phone' => ['required', 'string', 'max:30'],
             'jenis_kelamin' => ['required', 'string', 'max:50'],
+            'status_perkawinan' => [
+                'required',
+                'in:Menikah,Belum Menikah,Duda/Janda',
+            ],
+            'alamat_ktp' => ['required', 'string'],
+            'kota_kabupaten_asal' => ['required', 'string', 'max:255'],
+            'alamat_saat_ini' => ['nullable', 'string'],
 
-            // Kualifikasi
+            // Kualifikasi & Pendidikan
             'pendidikan_terakhir' => ['required', 'string', 'max:100'],
-            'aktivitas_pendidikan' => ['nullable', 'string'],
-            'rekrutmen_instansi_lain' => ['nullable', 'string'],
-            'merokok' => ['nullable', 'boolean'],
+            'nama_institusi_pendidikan' => [
+                'required',
+                'string',
+                'max:255',
+            ],
+            'program_studi_pendidikan' => [
+                'required',
+                'string',
+                'max:255',
+            ],
+            'ipk' => [
+                'nullable',
+                'numeric',
+                'between:0,4',
+                'regex:/^\d+(\.\d{1,2})?$/',
+                Rule::requiredIf(function () use ($request) {
+                    return $request->input('aktivitas_pendidikan') === 'Sudah menyelesaikan studi'
+                        && in_array(
+                            $request->input('pendidikan_terakhir'),
+                            [
+                                'Doktoral (S3)',
+                                'Magister (S2)',
+                                'Sarjana (S1)',
+                                'Profesi',
+                                'Diploma',
+                            ],
+                            true
+                        );
+                }),
+            ],
+            'tahun_penerbitan_ijazah' => [
+                'required',
+                'integer',
+                'digits:4',
+            ],
+            'aktivitas_pendidikan' => [
+                'required',
+                'string',
+            ],
+
+            // Kualifikasi & Rekrutmen
+            'rekrutmen_instansi_lain' => [
+                'required',
+                'string',
+            ],
+            'merokok' => [
+                'required',
+                'boolean',
+            ],
 
             // Komitmen
             'komitmen_masa_tugas' => ['required', 'string'],
@@ -56,8 +113,8 @@ class ApplicationController extends Controller
             'tiktok' => ['required', 'string', 'max:255'],
 
             // Informasi Tambahan
-            'riwayat_penyakit' => ['nullable', 'string'],
-            'riwayat_kecelakaan' => ['nullable', 'string'],
+            'riwayat_penyakit' => ['required', 'string'],
+            'riwayat_kecelakaan' => ['required', 'string'],
             'kepemilikan_kendaraan' => ['nullable', 'string', 'max:255'],
 
             // Pernyataan Kandidat
@@ -65,7 +122,7 @@ class ApplicationController extends Controller
             'pernyataan_2' => ['accepted'],
             'pernyataan_3' => ['accepted'],
             'pernyataan_4' => ['accepted'],
-            'kesediaan_pembina_asrama' => ['nullable', 'string', 'max:255'],
+            'kesediaan_pembina_asrama' => ['required', 'string', 'max:255'],
 
             // Berkas
             'foto_diri' => [
@@ -82,6 +139,16 @@ class ApplicationController extends Controller
                 'max:10240',
             ],
         ]);
+
+        /*
+         * Tentukan alamat saat ini.
+         *
+         * Jika checkbox "Alamat saat ini sama dengan KTP"
+         * dicentang, frontend tidak mengirim alamat_saat_ini.
+         * Database akan menyimpan keterangan tersebut.
+         */
+        $alamatSaatIni = $validated['alamat_saat_ini']
+            ?? 'Alamat saat ini sama dengan KTP';
 
         $bahasaAsing = $validated['bahasa_asing'] ?? [];
 
@@ -134,26 +201,46 @@ class ApplicationController extends Controller
 
             // Data Diri
             'name' => $validated['name'],
+            'tempat_lahir' => $validated['tempat_lahir'],
+            'tanggal_lahir' => $validated['tanggal_lahir'],
             'email' => $validated['email'],
             'phone' => $validated['phone'],
             'jenis_kelamin' => $validated['jenis_kelamin'],
+            'status_perkawinan' => $validated['status_perkawinan'],
+            'alamat_ktp' => $validated['alamat_ktp'],
+            'kota_kabupaten_asal' =>
+                $validated['kota_kabupaten_asal'],
+            'alamat_saat_ini' => $alamatSaatIni,
 
             // Data Lamaran
             'formasi' => $validated['formasi'],
             'bidang_studi' => $validated['bidang_studi'] ?? null,
 
-            // Kualifikasi
+            // Kualifikasi & Pendidikan
             'pendidikan_terakhir' =>
                 $validated['pendidikan_terakhir'],
 
-            'aktivitas_pendidikan' =>
-                $validated['aktivitas_pendidikan'] ?? null,
+            'nama_institusi_pendidikan' =>
+                $validated['nama_institusi_pendidikan'],
 
+            'program_studi_pendidikan' =>
+                $validated['program_studi_pendidikan'],
+
+            'ipk' =>
+                $validated['ipk'] ?? null,
+
+            'tahun_penerbitan_ijazah' =>
+                $validated['tahun_penerbitan_ijazah'],
+
+            'aktivitas_pendidikan' =>
+                $validated['aktivitas_pendidikan'],
+
+            // Kualifikasi & Rekrutmen
             'rekrutmen_instansi_lain' =>
-                $validated['rekrutmen_instansi_lain'] ?? null,
+                $validated['rekrutmen_instansi_lain'],
 
             'merokok' =>
-                $validated['merokok'] ?? null,
+                $validated['merokok'],
 
             // Komitmen
             'komitmen_masa_tugas' =>
@@ -189,10 +276,10 @@ class ApplicationController extends Controller
 
             // Informasi Tambahan
             'riwayat_penyakit' =>
-                $validated['riwayat_penyakit'] ?? null,
+                $validated['riwayat_penyakit'],
 
             'riwayat_kecelakaan' =>
-                $validated['riwayat_kecelakaan'] ?? null,
+                $validated['riwayat_kecelakaan'],
 
             'kepemilikan_kendaraan' =>
                 $validated['kepemilikan_kendaraan'] ?? null,
@@ -201,7 +288,7 @@ class ApplicationController extends Controller
             'pernyataan_kandidat' => true,
 
             'kesediaan_pembina_asrama' =>
-                $validated['kesediaan_pembina_asrama'] ?? null,
+                $validated['kesediaan_pembina_asrama'],
         ]);
 
         /*
@@ -218,6 +305,18 @@ class ApplicationController extends Controller
             $safeName .
             '_FOTO.' .
             $fotoExtension;
+
+        /*
+         * Simpan foto diri ke storage lokal.
+         *
+         * Foto lokal digunakan oleh Admin Panel.
+         * Google Drive tetap digunakan sebagai arsip SDM.
+         */
+        $fotoPath = $fotoDiri->storeAs(
+            'applications',
+            $fotoFileName,
+            'public'
+        );
 
         /*
          * Siapkan file berkas lamaran.
@@ -239,7 +338,8 @@ class ApplicationController extends Controller
          * - Data pelamar → Google Sheets
          */
         try {
-            $response = Http::timeout(120)
+            $response = Http::asJson()
+                ->timeout(120)
                 ->post(
                     config('services.google_apps_script.url'),
                     [
@@ -256,23 +356,54 @@ class ApplicationController extends Controller
 
                         // Data Diri
                         'name' => $validated['name'],
+                        'tempat_lahir' =>
+                            $validated['tempat_lahir'],
+                        'tanggal_lahir' =>
+                            $validated['tanggal_lahir'],
                         'email' => $validated['email'],
                         'phone' => $validated['phone'],
                         'jenis_kelamin' =>
                             $validated['jenis_kelamin'],
+                        'status_perkawinan' =>
+                            $validated['status_perkawinan'],
+                        'alamat_ktp' =>
+                            $validated['alamat_ktp'],
+                        'kota_kabupaten_asal' =>
+                            $validated['kota_kabupaten_asal'],
+                        'alamat_saat_ini' =>
+                            $alamatSaatIni,
 
-                        // Kualifikasi
+                        // Kualifikasi & Pendidikan
                         'pendidikan_terakhir' =>
                             $validated['pendidikan_terakhir'],
 
-                        'aktivitas_pendidikan' =>
-                            $validated['aktivitas_pendidikan'] ?? null,
+                        'nama_institusi_pendidikan' =>
+                            $validated[
+                                'nama_institusi_pendidikan'
+                            ],
 
+                        'program_studi_pendidikan' =>
+                            $validated[
+                                'program_studi_pendidikan'
+                            ],
+
+                        'ipk' =>
+                            $validated['ipk'] ?? null,
+
+                        'tahun_penerbitan_ijazah' =>
+                            $validated[
+                                'tahun_penerbitan_ijazah'
+                            ],
+
+                        'aktivitas_pendidikan' =>
+                            $validated['aktivitas_pendidikan'],
+
+                        // Kualifikasi & Rekrutmen
                         'rekrutmen_instansi_lain' =>
-                            $validated['rekrutmen_instansi_lain'] ?? null,
+                            $validated['rekrutmen_instansi_lain'],
 
                         'merokok' =>
-                            $validated['merokok'] ?? null,
+                            $validated['merokok'],
 
                         // Komitmen
                         'komitmen_masa_tugas' =>
@@ -308,17 +439,17 @@ class ApplicationController extends Controller
 
                         // Informasi Tambahan
                         'riwayat_penyakit' =>
-                            $validated['riwayat_penyakit'] ?? null,
+                            $validated['riwayat_penyakit'],
 
                         'riwayat_kecelakaan' =>
-                            $validated['riwayat_kecelakaan'] ?? null,
+                            $validated['riwayat_kecelakaan'],
 
                         'kepemilikan_kendaraan' =>
                             $validated['kepemilikan_kendaraan'] ?? null,
 
                         // Pembina Asrama
                         'kesediaan_pembina_asrama' =>
-                            $validated['kesediaan_pembina_asrama'] ?? null,
+                            $validated['kesediaan_pembina_asrama'],
 
                         // Pernyataan Kandidat
                         'pernyataan_kandidat' => true,
@@ -346,13 +477,16 @@ class ApplicationController extends Controller
              */
             if (
                 !$response->successful() ||
+                !is_array($driveResult) ||
                 !($driveResult['success'] ?? false)
             ) {
                 Log::error(
                     'Google Apps Script gagal memproses lamaran.',
                     [
                         'application_code' => $applicationCode,
+                        'status' => $response->status(),
                         'response' => $driveResult,
+                        'body' => $response->body(),
                     ]
                 );
 
@@ -376,6 +510,9 @@ class ApplicationController extends Controller
                 'foto_file_url' =>
                     $driveResult['foto_file_url'] ?? null,
 
+                // Foto lokal untuk Admin Panel
+                'foto_path' => $fotoPath,
+
                 // Berkas PDF
                 'drive_file_id' =>
                     $driveResult['file_id'] ?? null,
@@ -383,7 +520,6 @@ class ApplicationController extends Controller
                 'drive_file_url' =>
                     $driveResult['file_url'] ?? null,
             ]);
-
         } catch (\Throwable $e) {
             Log::error(
                 'Gagal mengirim data ke Google Apps Script.',

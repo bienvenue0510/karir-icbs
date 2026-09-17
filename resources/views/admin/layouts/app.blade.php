@@ -18,39 +18,48 @@
 
 </head>
 
-
 <body class="min-h-screen bg-[#F8FAFC] text-slate-700">
+
+    {{-- Overlay --}}
+    <div
+        id="sidebar-overlay"
+        class="fixed inset-0 z-40 hidden bg-slate-950/40 lg:hidden"
+        onclick="closeSidebar()"
+    ></div>
 
     {{-- Sidebar --}}
     <aside
-        class="fixed inset-y-0 left-0 z-40 hidden w-64 border-r border-slate-200 bg-[#021732] lg:block"
+        id="sidebar"
+        class="fixed inset-y-0 left-0 z-50 w-64 -translate-x-full border-r border-slate-200 bg-[#021732] transition-transform duration-300 ease-in-out lg:translate-x-0"
     >
 
         <div class="flex h-full flex-col">
 
-            {{-- Brand --}}
-            <div class="flex h-20 items-center gap-3 border-b border-white/10 px-6">
+            {{-- Sidebar Header --}}
+            <div class="flex h-20 items-center justify-between border-b border-white/10 px-5">
 
-                <img
-                    src="{{ asset('pictures/sdm.png') }}"
-                    alt="Logo SDM ICBS"
-                    class="h-10 w-auto object-contain"
-                >
-
-                <div class="leading-tight">
+                <div>
 
                     <p class="text-sm font-bold text-white">
                         ICBS Career
                     </p>
 
-                    <p class="text-xs text-white/50">
+                    <p class="mt-1 text-xs text-white/40">
                         Admin Panel
                     </p>
 
                 </div>
 
-            </div>
+                <button
+                    type="button"
+                    onclick="closeSidebar()"
+                    class="flex h-9 w-9 items-center justify-center rounded-lg text-xl text-white/60 transition hover:bg-white/10 hover:text-white lg:hidden"
+                    aria-label="Tutup sidebar"
+                >
+                    ×
+                </button>
 
+            </div>
 
             {{-- Navigation --}}
             <nav class="flex-1 px-4 py-6">
@@ -63,20 +72,25 @@
 
                     <a
                         href="/admin"
-                        class="flex items-center rounded-xl bg-white/10 px-3 py-2.5 text-sm font-medium text-white"
+                        onclick="closeSidebarOnMobile()"
+                        class="flex items-center rounded-xl px-3 py-2.5 text-sm font-medium transition
+                        {{ request()->is('admin') ? 'bg-white/10 text-white' : 'text-white/60 hover:bg-white/5 hover:text-white' }}"
                     >
                         Dashboard
                     </a>
 
                     <a
-                        href="#"
-                        class="flex items-center rounded-xl px-3 py-2.5 text-sm font-medium text-white/60 transition hover:bg-white/5 hover:text-white"
+                        href="{{ route('admin.applications.index') }}"
+                        onclick="closeSidebarOnMobile()"
+                        class="flex items-center rounded-xl px-3 py-2.5 text-sm font-medium transition
+                        {{ request()->routeIs('admin.applications.*') ? 'bg-white/10 text-white' : 'text-white/60 hover:bg-white/5 hover:text-white' }}"
                     >
                         Pendaftar
                     </a>
 
                     <a
                         href="#"
+                        onclick="closeSidebarOnMobile()"
                         class="flex items-center rounded-xl px-3 py-2.5 text-sm font-medium text-white/60 transition hover:bg-white/5 hover:text-white"
                     >
                         Lowongan
@@ -84,6 +98,7 @@
 
                     <a
                         href="#"
+                        onclick="closeSidebarOnMobile()"
                         class="flex items-center rounded-xl px-3 py-2.5 text-sm font-medium text-white/60 transition hover:bg-white/5 hover:text-white"
                     >
                         Profil & Budaya Kerja
@@ -92,7 +107,6 @@
                 </div>
 
             </nav>
-
 
             {{-- User --}}
             <div class="border-t border-white/10 p-4">
@@ -131,29 +145,52 @@
 
     </aside>
 
-
     {{-- Main Area --}}
-    <div class="min-h-screen lg:pl-64">
+    <div
+        id="main-area"
+        class="min-h-screen transition-all duration-300 ease-in-out lg:pl-64"
+    >
 
         {{-- Topbar --}}
         <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
 
-            <div class="flex h-20 items-center justify-between px-6 lg:px-8">
+            <div class="flex h-20 items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
 
-                <div>
+                <div class="flex min-w-0 items-center gap-3">
 
-                    <p class="text-xs font-medium uppercase tracking-[0.15em] text-[#F15A24]">
-                        Admin Panel
-                    </p>
+                    {{-- Hamburger --}}
+                    <button
+                        type="button"
+                        onclick="toggleSidebar()"
+                        class="flex h-10 w-10 shrink-0 flex-col items-center justify-center gap-[5px] rounded-xl border border-slate-200 bg-white transition hover:bg-slate-50"
+                        aria-label="Buka menu"
+                    >
 
-                    <h1 class="mt-1 text-lg font-bold text-[#17365D]">
-                        @yield('heading', 'Dashboard')
-                    </h1>
+                        <span class="block h-[2px] w-5 rounded-full bg-[#17365D]"></span>
+
+                        <span class="block h-[2px] w-5 rounded-full bg-[#17365D]"></span>
+
+                        <span class="block h-[2px] w-5 rounded-full bg-[#17365D]"></span>
+
+                    </button>
+
+                    {{-- Heading --}}
+                    <div class="min-w-0">
+
+                        <p class="text-[10px] font-medium uppercase tracking-[0.15em] text-[#F15A24] sm:text-xs">
+                            Admin Panel
+                        </p>
+
+                        <h1 class="mt-1 truncate text-base font-bold text-[#17365D] sm:text-lg">
+                            @yield('heading', 'Dashboard')
+                        </h1>
+
+                    </div>
 
                 </div>
 
-
-                <div class="text-right">
+                {{-- User --}}
+                <div class="hidden shrink-0 text-right sm:block">
 
                     <p class="text-sm font-semibold text-[#17365D]">
                         {{ auth()->user()->name }}
@@ -169,15 +206,208 @@
 
         </header>
 
-
         {{-- Content --}}
-        <main class="px-6 py-8 lg:px-8">
+        <main class="px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
 
             @yield('content')
 
         </main>
 
     </div>
+
+    {{-- Sidebar Script --}}
+    <script>
+
+        let desktopSidebarHidden = false;
+
+        function toggleSidebar() {
+
+            const sidebar =
+                document.getElementById('sidebar');
+
+            const overlay =
+                document.getElementById('sidebar-overlay');
+
+            const mainArea =
+                document.getElementById('main-area');
+
+            const isDesktop =
+                window.innerWidth >= 1024;
+
+            if (isDesktop) {
+
+                desktopSidebarHidden =
+                    !desktopSidebarHidden;
+
+                if (desktopSidebarHidden) {
+
+                    sidebar.classList.add(
+                        'lg:-translate-x-full'
+                    );
+
+                    sidebar.classList.remove(
+                        'lg:translate-x-0'
+                    );
+
+                    mainArea.classList.remove(
+                        'lg:pl-64'
+                    );
+
+                } else {
+
+                    sidebar.classList.remove(
+                        'lg:-translate-x-full'
+                    );
+
+                    sidebar.classList.add(
+                        'lg:translate-x-0'
+                    );
+
+                    mainArea.classList.add(
+                        'lg:pl-64'
+                    );
+
+                }
+
+                return;
+
+            }
+
+            const isOpen =
+                !sidebar.classList.contains(
+                    '-translate-x-full'
+                );
+
+            if (isOpen) {
+
+                closeSidebar();
+
+            } else {
+
+                sidebar.classList.remove(
+                    '-translate-x-full'
+                );
+
+                overlay.classList.remove(
+                    'hidden'
+                );
+
+                document.body.classList.add(
+                    'overflow-hidden'
+                );
+
+            }
+
+        }
+
+        function closeSidebar() {
+
+            const sidebar =
+                document.getElementById('sidebar');
+
+            const overlay =
+                document.getElementById('sidebar-overlay');
+
+            if (window.innerWidth >= 1024) {
+                return;
+            }
+
+            sidebar.classList.add(
+                '-translate-x-full'
+            );
+
+            overlay.classList.add(
+                'hidden'
+            );
+
+            document.body.classList.remove(
+                'overflow-hidden'
+            );
+
+        }
+
+        function closeSidebarOnMobile() {
+
+            if (window.innerWidth < 1024) {
+                closeSidebar();
+            }
+
+        }
+
+        window.addEventListener(
+            'resize',
+            function () {
+
+                const sidebar =
+                    document.getElementById('sidebar');
+
+                const overlay =
+                    document.getElementById('sidebar-overlay');
+
+                const mainArea =
+                    document.getElementById('main-area');
+
+                if (window.innerWidth >= 1024) {
+
+                    overlay.classList.add(
+                        'hidden'
+                    );
+
+                    document.body.classList.remove(
+                        'overflow-hidden'
+                    );
+
+                    if (desktopSidebarHidden) {
+
+                        sidebar.classList.add(
+                            'lg:-translate-x-full'
+                        );
+
+                        sidebar.classList.remove(
+                            'lg:translate-x-0'
+                        );
+
+                        mainArea.classList.remove(
+                            'lg:pl-64'
+                        );
+
+                    } else {
+
+                        sidebar.classList.remove(
+                            '-translate-x-full',
+                            'lg:-translate-x-full'
+                        );
+
+                        sidebar.classList.add(
+                            'lg:translate-x-0'
+                        );
+
+                        mainArea.classList.add(
+                            'lg:pl-64'
+                        );
+
+                    }
+
+                } else {
+
+                    sidebar.classList.add(
+                        '-translate-x-full'
+                    );
+
+                    overlay.classList.add(
+                        'hidden'
+                    );
+
+                    document.body.classList.remove(
+                        'overflow-hidden'
+                    );
+
+                }
+
+            }
+        );
+
+    </script>
 
 </body>
 

@@ -349,6 +349,80 @@
             @endif
 
 
+            {{-- Error Message --}}
+            @if (session('error'))
+                <div class="mb-6 rounded-2xl border border-red-200 bg-red-50 px-6 py-5 shadow-sm">
+                    <div class="flex items-start gap-4">
+
+                        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-100 text-red-600">
+                            <svg
+                                class="h-5 w-5"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                viewBox="0 0 24 24"
+                            >
+                                <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    d="M6 18L18 6M6 6L18 18"
+                                />
+                            </svg>
+                        </div>
+
+                        <div>
+                            <h2 class="text-base font-semibold text-red-800">
+                                Lamaran Belum Berhasil Dikirim
+                            </h2>
+
+                            <p class="mt-1 text-sm leading-6 text-red-700">
+                                {{ session('error') }}
+                            </p>
+                        </div>
+
+                    </div>
+                </div>
+            @endif
+
+
+            {{-- Validation Error --}}
+            @if ($errors->any())
+                <div class="mb-6 rounded-2xl border border-red-200 bg-red-50 px-6 py-5 shadow-sm">
+                    <div class="flex items-start gap-4">
+
+                        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-100 text-red-600">
+                            <svg
+                                class="h-5 w-5"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                viewBox="0 0 24 24"
+                            >
+                                <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    d="M6 18L18 6M6 6L18 18"
+                                />
+                            </svg>
+                        </div>
+
+                        <div>
+                            <h2 class="text-base font-semibold text-red-800">
+                                Data Belum Lengkap
+                            </h2>
+
+                            <ul class="mt-2 list-disc space-y-1 pl-5 text-sm leading-6 text-red-700">
+                                @foreach ($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+
+                    </div>
+                </div>
+            @endif
+
+
             {{-- Form Container --}}
             <form
                 action="{{ route('applications.store') }}"

@@ -11,9 +11,15 @@ class Application extends Model
 
         // Data Diri
         'name',
+        'tempat_lahir',
+        'tanggal_lahir',
         'email',
         'phone',
         'jenis_kelamin',
+        'status_perkawinan',
+        'alamat_ktp',
+        'kota_kabupaten_asal',
+        'alamat_saat_ini',
 
         // Data Lamaran
         'formasi',
@@ -21,6 +27,10 @@ class Application extends Model
 
         // Pendidikan
         'pendidikan_terakhir',
+        'nama_institusi_pendidikan',
+        'program_studi_pendidikan',
+        'ipk',
+        'tahun_penerbitan_ijazah',
         'aktivitas_pendidikan',
 
         // Kualifikasi & Rekrutmen
@@ -56,6 +66,7 @@ class Application extends Model
         // Pas Foto
         'foto_file_id',
         'foto_file_url',
+        'foto_path',
 
         // Berkas Lamaran
         'drive_file_id',
@@ -65,6 +76,8 @@ class Application extends Model
     protected function casts(): array
     {
         return [
+            'tanggal_lahir' => 'date',
+            'ipk' => 'decimal:2',
             'bahasa_asing' => 'array',
             'merokok' => 'boolean',
             'pernyataan_kandidat' => 'boolean',
