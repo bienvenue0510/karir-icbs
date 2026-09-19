@@ -47,7 +47,7 @@
             </p>
 
             <p class="mt-3 text-3xl font-bold text-[#17365D]">
-                0
+                {{ $totalPendaftar }}
             </p>
 
             <p class="mt-2 text-xs text-slate-400">
@@ -65,11 +65,11 @@
             </p>
 
             <p class="mt-3 text-3xl font-bold text-[#F15A24]">
-                0
+                {{ $pendaftarBaru }}
             </p>
 
             <p class="mt-2 text-xs text-slate-400">
-                Menunggu proses
+                Pendaftar yang masuk hari ini
             </p>
 
         </div>
@@ -83,7 +83,7 @@
             </p>
 
             <p class="mt-3 text-3xl font-bold text-[#17365D]">
-                0
+                {{ $lowonganAktif }}
             </p>
 
             <p class="mt-2 text-xs text-slate-400">
@@ -133,7 +133,7 @@
 
             {{-- Pendaftar --}}
             <a
-                href="#"
+                href="{{ route('admin.applications.index') }}"
                 class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
             >
 
@@ -154,7 +154,7 @@
 
             {{-- Lowongan --}}
             <a
-                href="#"
+                href="{{ route('lowongan.index') }}"
                 class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
             >
 

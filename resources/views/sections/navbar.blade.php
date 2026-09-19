@@ -2,7 +2,7 @@
     <div class="mx-auto flex max-w-7xl items-center justify-between px-6 py-4 lg:px-8">
 
         {{-- Logo --}}
-        <a href="/" class="flex items-center gap-3">
+        <a href="{{ url('/') }}" class="flex items-center gap-3">
             <img
                 src="{{ asset('pictures/sdm.png') }}"
                 alt="Logo SDM ICBS"
@@ -20,25 +20,26 @@
             </div>
         </a>
 
+
         {{-- Navigation --}}
         <div class="hidden items-center gap-8 md:flex">
 
             <a
-                href="#tentang"
+                href="{{ url('/#tentang') }}"
                 class="text-sm font-medium text-white/80 transition hover:text-white"
             >
                 Tentang ICBS
             </a>
 
             <a
-                href="#lowongan"
+                href="{{ route('jobs.index') }}"
                 class="text-sm font-medium text-white/80 transition hover:text-white"
             >
                 Lowongan
             </a>
 
             <a
-                href="#footer"
+                href="{{ url('/#tentang') }}"
                 class="text-sm font-medium text-white/80 transition hover:text-white"
             >
                 About
@@ -46,9 +47,10 @@
 
         </div>
 
+
         {{-- CTA --}}
         <a
-            href="/lamar"
+            href="{{ route('applications.create') }}"
             class="rounded-xl bg-[#F15A24] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#D94E1F] hover:shadow-md"
         >
             Klik bergabung bersama kami

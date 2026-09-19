@@ -1,39 +1,5 @@
 <section id="lowongan" class="relative overflow-hidden bg-[#DCECF7] py-20 lg:py-28">
 
-    {{-- Temporary fallback data --}}
-    @php
-        $jobs = $jobs ?? collect([
-            (object) [
-                'id' => 1,
-                'title' => 'Web Developer',
-                'department' => 'Information Technology',
-                'type' => 'Full Time',
-                'location' => 'Sarilamak, Sumatera Barat',
-                'description' => 'Mengembangkan dan memelihara sistem digital untuk mendukung kebutuhan operasional dan pendidikan ICBS.',
-                'is_active' => true,
-            ],
-            (object) [
-                'id' => 2,
-                'title' => 'Guru Bahasa Arab',
-                'department' => 'Akademik',
-                'type' => 'Full Time',
-                'location' => 'Sarilamak, Sumatera Barat',
-                'description' => 'Menjadi bagian dari tim pendidik dalam membimbing santri melalui pembelajaran Bahasa Arab yang berkualitas.',
-                'is_active' => true,
-            ],
-            (object) [
-                'id' => 3,
-                'title' => 'Staff Administrasi',
-                'department' => 'Administrasi',
-                'type' => 'Full Time',
-                'location' => 'Sarilamak, Sumatera Barat',
-                'description' => 'Mendukung kegiatan administrasi dan operasional untuk memastikan proses kerja berjalan efektif.',
-                'is_active' => true,
-            ],
-        ]);
-    @endphp
-
-
     {{-- Decorative Doodles --}}
     <div class="pointer-events-none absolute -left-16 top-10 h-36 w-36 rounded-full border-2 border-[#17365D]/10"></div>
 
@@ -78,6 +44,7 @@
 
             </div>
 
+
             {{-- View All Jobs --}}
             <a
                 href="/lowongan"
@@ -101,7 +68,7 @@
                     <div class="flex items-start justify-between gap-4">
 
                         <span class="rounded-full bg-[#17365D]/10 px-3 py-1 text-xs font-semibold text-[#17365D]">
-                            {{ $job->type }}
+                            Full Time
                         </span>
 
                         @if ($job->is_active)
@@ -124,29 +91,32 @@
 
                     {{-- Job Information --}}
                     <h3 class="mt-6 text-xl font-bold text-[#17365D]">
-                        {{ $job->title }}
+                        {{ $job->formasi }}
                     </h3>
 
-                    <p class="mt-2 text-sm font-medium text-[#F15A24]">
-                        {{ $job->department }}
-                    </p>
+                    @if ($job->formasi === 'Guru Bidang Studi' && $job->bidang_studi)
+
+                        <p class="mt-2 text-sm font-medium text-[#F15A24]">
+                            {{ $job->bidang_studi }}
+                        </p>
+
+                    @endif
 
                     <p class="mt-4 text-sm leading-6 text-slate-500">
-                        {{ $job->description }}
+                        {{ $job->deskripsi }}
                     </p>
 
 
                     {{-- Job Footer --}}
-                    <div class="mt-6 flex items-center justify-between gap-4 border-t border-slate-100 pt-5">
-
-                        <span class="text-xs leading-5 text-slate-500">
-                            {{ $job->location }}
-                        </span>
+                    <div class="mt-6 flex items-center justify-end gap-4 border-t border-slate-100 pt-5">
 
                         @if ($job->is_active)
 
                             <a
-                                href="/lamar"
+                                href="{{ route('applications.create', array_filter([
+                                    'formasi' => $job->formasi,
+                                    'bidang_studi' => $job->bidang_studi,
+                                ])) }}"
                                 class="shrink-0 text-sm font-semibold text-[#17365D] transition hover:text-[#F15A24]"
                             >
                                 Lamar →

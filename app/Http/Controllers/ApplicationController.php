@@ -14,9 +14,18 @@ use Illuminate\Validation\Rule;
 
 class ApplicationController extends Controller
 {
-    public function create(): View
+    public function create(Request $request): View
     {
-        return view('applications.create');
+        $selectedFormasi = $request->query('formasi');
+        $selectedBidangStudi = $request->query('bidang_studi');
+
+        return view(
+            'applications.create',
+            compact(
+                'selectedFormasi',
+                'selectedBidangStudi'
+            )
+        );
     }
 
     public function store(Request $request): RedirectResponse

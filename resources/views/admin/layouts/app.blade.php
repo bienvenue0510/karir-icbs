@@ -89,9 +89,10 @@
                     </a>
 
                     <a
-                        href="#"
+                        href="{{ route('lowongan.index') }}"
                         onclick="closeSidebarOnMobile()"
-                        class="flex items-center rounded-xl px-3 py-2.5 text-sm font-medium text-white/60 transition hover:bg-white/5 hover:text-white"
+                        class="flex items-center rounded-xl px-3 py-2.5 text-sm font-medium transition
+                        {{ request()->routeIs('lowongan.*') ? 'bg-white/10 text-white' : 'text-white/60 hover:bg-white/5 hover:text-white' }}"
                     >
                         Lowongan
                     </a>
