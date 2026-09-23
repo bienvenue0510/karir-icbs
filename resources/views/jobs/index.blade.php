@@ -83,6 +83,12 @@
                                 {{ $job->bidang_studi }}
                             </p>
 
+                        @elseif ($job->formasi === 'Karyawan' && $job->bagian)
+
+                            <p class="mt-2 text-sm font-medium text-[#F15A24]">
+                                {{ $job->bagian }}
+                            </p>
+
                         @endif
 
                         <p class="mt-4 text-sm leading-6 text-slate-500">
@@ -97,8 +103,10 @@
 
                                 <a
                                     href="{{ route('applications.create', array_filter([
+                                        'job_posting_id' => $job->id,
                                         'formasi' => $job->formasi,
                                         'bidang_studi' => $job->bidang_studi,
+                                        'bagian' => $job->bagian,
                                     ])) }}"
                                     class="text-sm font-semibold text-[#17365D] transition hover:text-[#F15A24]"
                                 >

@@ -10,6 +10,7 @@
 
         <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
 
+            {{-- Header --}}
             <div class="mb-8 border-b border-slate-200 pb-6">
 
                 <h2 class="text-xl font-bold text-[#17365D]">
@@ -23,11 +24,12 @@
             </div>
 
 
-                <form
-                    method="POST"
-                    action="{{ route('lowongan.update', ['lowongan' => $jobPosting]) }}"
-                    class="space-y-6"
-                >
+            {{-- Form --}}
+            <form
+                method="POST"
+                action="{{ route('lowongan.update', ['lowongan' => $jobPosting]) }}"
+                class="space-y-6"
+            >
 
                 @csrf
                 @method('PUT')
@@ -86,7 +88,7 @@
                 >
 
                     <label
-                        for="bidang_studi"
+                        for="bidang-studi-select"
                         class="block text-sm font-medium text-slate-700"
                     >
                         Bidang Studi
@@ -94,8 +96,7 @@
                     </label>
 
                     <select
-                        id="bidang_studi"
-                        name="bidang_studi"
+                        id="bidang-studi-select"
                         class="mt-2 block w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-700 shadow-sm focus:border-[#17365D] focus:outline-none focus:ring-2 focus:ring-[#17365D]/10"
                     >
 
@@ -107,7 +108,7 @@
 
                             <option
                                 value="{{ $bidangStudi }}"
-                                @selected(old('bidang_studi', $jobPosting->bidang_studi) === $bidangStudi)
+                                @selected(old('bagian', $jobPosting->bagian) === $bidangStudi)
                             >
                                 {{ $bidangStudi }}
                             </option>
@@ -116,7 +117,89 @@
 
                     </select>
 
-                    @error('bidang_studi')
+                </div>
+
+
+                {{-- Bagian Karyawan --}}
+                <div
+                    id="bagian-karyawan-wrapper"
+                    class="{{ old('formasi', $jobPosting->formasi) === 'Karyawan' ? '' : 'hidden' }}"
+                >
+
+                    <label
+                        for="bagian-karyawan-select"
+                        class="block text-sm font-medium text-slate-700"
+                    >
+                        Bagian
+                        <span class="text-[#F15A24]">*</span>
+                    </label>
+
+                    <select
+                        id="bagian-karyawan-select"
+                        class="mt-2 block w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-700 shadow-sm focus:border-[#17365D] focus:outline-none focus:ring-2 focus:ring-[#17365D]/10"
+                    >
+
+                        <option value="">
+                            Pilih bagian
+                        </option>
+
+                        @foreach ($bagianKaryawanOptions as $bagian)
+
+                            <option
+                                value="{{ $bagian }}"
+                                @selected(old('bagian', $jobPosting->bagian) === $bagian)
+                            >
+                                {{ $bagian }}
+                            </option>
+
+                        @endforeach
+
+                    </select>
+
+                </div>
+
+
+                {{-- Nilai Bagian --}}
+                <input
+                    type="hidden"
+                    id="bagian"
+                    name="bagian"
+                    value="{{ old('bagian', $jobPosting->bagian) }}"
+                >
+
+                @error('bagian')
+
+                    <p class="-mt-4 text-sm text-red-600">
+                        {{ $message }}
+                    </p>
+
+                @enderror
+
+
+                {{-- Deskripsi --}}
+                <div>
+
+                    <label
+                        for="deskripsi"
+                        class="block text-sm font-medium text-slate-700"
+                    >
+                        Deskripsi Pekerjaan
+                        <span class="text-[#F15A24]">*</span>
+                    </label>
+
+                    <textarea
+                        id="deskripsi"
+                        name="deskripsi"
+                        rows="8"
+                        required
+                        class="mt-2 block w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm leading-6 text-slate-700 shadow-sm focus:border-[#17365D] focus:outline-none focus:ring-2 focus:ring-[#17365D]/10"
+                    >{{ old('deskripsi', $jobPosting->deskripsi) }}</textarea>
+
+                    <p class="mt-2 text-xs leading-5 text-slate-500">
+                        Deskripsi akan mengikuti formasi dan bidang atau bagian yang dipilih. Admin tetap dapat mengeditnya.
+                    </p>
+
+                    @error('deskripsi')
 
                         <p class="mt-2 text-sm text-red-600">
                             {{ $message }}
@@ -127,36 +210,67 @@
                 </div>
 
 
-                {{-- Deskripsi --}}
-                <div>
+                {{-- Periode Lowongan --}}
+                <div class="grid gap-6 sm:grid-cols-2">
 
-                    <label
-                        for="deskripsi"
-                        class="block text-sm font-medium text-slate-700"
-                    >
-                        Deskripsi Lowongan
-                        <span class="text-[#F15A24]">*</span>
-                    </label>
+                    <div>
 
-                    <textarea
-                        id="deskripsi"
-                        name="deskripsi"
-                        rows="6"
-                        required
-                        class="mt-2 block w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm leading-6 text-slate-700 shadow-sm focus:border-[#17365D] focus:outline-none focus:ring-2 focus:ring-[#17365D]/10"
-                    >{{ old('deskripsi', $jobPosting->deskripsi) }}</textarea>
+                        <label
+                            for="opened_at"
+                            class="block text-sm font-medium text-slate-700"
+                        >
+                            Tanggal Mulai Dibuka
+                            <span class="text-[#F15A24]">*</span>
+                        </label>
 
-                    <p class="mt-2 text-xs leading-5 text-slate-500">
-                        Deskripsi dapat disesuaikan sebelum disimpan.
-                    </p>
+                        <input
+                            type="date"
+                            id="opened_at"
+                            name="opened_at"
+                            value="{{ old('opened_at', optional($jobPosting->opened_at)->format('Y-m-d')) }}"
+                            required
+                            class="mt-2 block w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-700 shadow-sm focus:border-[#17365D] focus:outline-none focus:ring-2 focus:ring-[#17365D]/10"
+                        >
 
-                    @error('deskripsi')
+                        @error('opened_at')
 
-                        <p class="mt-2 text-sm text-red-600">
-                            {{ $message }}
-                        </p>
+                            <p class="mt-2 text-sm text-red-600">
+                                {{ $message }}
+                            </p>
 
-                    @enderror
+                        @enderror
+
+                    </div>
+
+
+                    <div>
+
+                        <label
+                            for="closed_at"
+                            class="block text-sm font-medium text-slate-700"
+                        >
+                            Tanggal Ditutup
+                            <span class="text-[#F15A24]">*</span>
+                        </label>
+
+                        <input
+                            type="date"
+                            id="closed_at"
+                            name="closed_at"
+                            value="{{ old('closed_at', optional($jobPosting->closed_at)->format('Y-m-d')) }}"
+                            required
+                            class="mt-2 block w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-700 shadow-sm focus:border-[#17365D] focus:outline-none focus:ring-2 focus:ring-[#17365D]/10"
+                        >
+
+                        @error('closed_at')
+
+                            <p class="mt-2 text-sm text-red-600">
+                                {{ $message }}
+                            </p>
+
+                        @enderror
+
+                    </div>
 
                 </div>
 
@@ -232,53 +346,242 @@
     </div>
 
 
+    {{-- Form Logic --}}
     <script>
-        const formasiSelect = document.getElementById('formasi');
-        const bidangStudiWrapper = document.getElementById('bidang-studi-wrapper');
-        const bidangStudiSelect = document.getElementById('bidang_studi');
-        const deskripsiInput = document.getElementById('deskripsi');
 
-        const deskripsiFormasi = @json($deskripsiFormasi);
+        document.addEventListener('DOMContentLoaded', function () {
 
-        const deskripsiAwal = @json($jobPosting->deskripsi);
+            const formasiSelect =
+                document.getElementById('formasi');
 
-        function updateFormasiFields() {
+            const bidangStudiWrapper =
+                document.getElementById('bidang-studi-wrapper');
 
-            const formasi = formasiSelect.value;
+            const bidangStudiSelect =
+                document.getElementById('bidang-studi-select');
 
-            if (formasi === 'Guru Bidang Studi') {
+            const bagianKaryawanWrapper =
+                document.getElementById('bagian-karyawan-wrapper');
 
-                bidangStudiWrapper.classList.remove('hidden');
-                bidangStudiSelect.required = true;
+            const bagianKaryawanSelect =
+                document.getElementById('bagian-karyawan-select');
 
-            } else {
+            const bagianInput =
+                document.getElementById('bagian');
 
-                bidangStudiWrapper.classList.add('hidden');
-                bidangStudiSelect.required = false;
-                bidangStudiSelect.value = '';
+            const deskripsiInput =
+                document.getElementById('deskripsi');
+
+            const deskripsiFormasi =
+                @json($deskripsiFormasi);
+
+            const deskripsiAwal =
+                @json($jobPosting->deskripsi);
+
+
+            function updateBagianValue() {
+
+                const formasi =
+                    formasiSelect.value;
+
+
+                if (formasi === 'Guru Bidang Studi') {
+
+                    bagianInput.value =
+                        bidangStudiSelect.value;
+
+                    return;
+                }
+
+
+                if (formasi === 'Karyawan') {
+
+                    bagianInput.value =
+                        bagianKaryawanSelect.value;
+
+                    return;
+                }
+
+
+                bagianInput.value = '';
 
             }
 
-        }
 
-        formasiSelect.addEventListener(
-            'change',
-            function () {
+            function getDeskripsiKey() {
 
-                updateFormasiFields();
+                const formasi =
+                    formasiSelect.value;
 
-                const formasi = this.value;
 
-                if (deskripsiFormasi[formasi]) {
-                    deskripsiInput.value = deskripsiFormasi[formasi];
-                } else {
-                    deskripsiInput.value = '';
+                if (formasi === 'Guru Bidang Studi') {
+
+                    const bidangStudi =
+                        bidangStudiSelect.value;
+
+                    if (!bidangStudi) {
+                        return null;
+                    }
+
+                    return (
+                        'Guru Bidang Studi|' +
+                        bidangStudi
+                    );
+                }
+
+
+                if (formasi === 'Karyawan') {
+
+                    const bagian =
+                        bagianKaryawanSelect.value;
+
+                    if (!bagian) {
+                        return null;
+                    }
+
+                    return (
+                        'Karyawan|' +
+                        bagian
+                    );
+                }
+
+
+                return formasi;
+
+            }
+
+
+            function updateDeskripsi(forceUpdate = false) {
+
+                const key =
+                    getDeskripsiKey();
+
+
+                if (!key) {
+                    return;
+                }
+
+
+                if (
+                    deskripsiFormasi[key] &&
+                    (
+                        forceUpdate ||
+                        deskripsiInput.value.trim() === '' ||
+                        deskripsiInput.value.trim() === deskripsiAwal.trim()
+                    )
+                ) {
+
+                    deskripsiInput.value =
+                        deskripsiFormasi[key];
+
                 }
 
             }
-        );
 
-        updateFormasiFields();
+
+            function updateFormasiFields() {
+
+                const formasi =
+                    formasiSelect.value;
+
+
+                if (formasi === 'Guru Bidang Studi') {
+
+                    bidangStudiWrapper.classList.remove('hidden');
+
+                    bagianKaryawanWrapper.classList.add('hidden');
+
+                    bidangStudiSelect.required = true;
+
+                    bagianKaryawanSelect.required = false;
+
+                    bagianKaryawanSelect.value = '';
+
+                    updateBagianValue();
+
+                    return;
+                }
+
+
+                if (formasi === 'Karyawan') {
+
+                    bidangStudiWrapper.classList.add('hidden');
+
+                    bagianKaryawanWrapper.classList.remove('hidden');
+
+                    bidangStudiSelect.required = false;
+
+                    bagianKaryawanSelect.required = true;
+
+                    bidangStudiSelect.value = '';
+
+                    updateBagianValue();
+
+                    return;
+                }
+
+
+                bidangStudiWrapper.classList.add('hidden');
+
+                bagianKaryawanWrapper.classList.add('hidden');
+
+                bidangStudiSelect.required = false;
+
+                bagianKaryawanSelect.required = false;
+
+                bidangStudiSelect.value = '';
+
+                bagianKaryawanSelect.value = '';
+
+                bagianInput.value = '';
+
+            }
+
+
+            formasiSelect.addEventListener(
+                'change',
+                function () {
+
+                    updateFormasiFields();
+
+                    updateBagianValue();
+
+                    updateDeskripsi(true);
+
+                }
+            );
+
+
+            bidangStudiSelect.addEventListener(
+                'change',
+                function () {
+
+                    updateBagianValue();
+
+                    updateDeskripsi(true);
+
+                }
+            );
+
+
+            bagianKaryawanSelect.addEventListener(
+                'change',
+                function () {
+
+                    updateBagianValue();
+
+                    updateDeskripsi(true);
+
+                }
+            );
+
+
+            updateFormasiFields();
+
+            updateBagianValue();
+
+        });
+
     </script>
 
 @endsection

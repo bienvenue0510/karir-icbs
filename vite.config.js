@@ -19,7 +19,7 @@ export default defineConfig({
     server: {
     host: '0.0.0.0',
     hmr: {
-        host: '192.168.110.150',
+        host: '192.168.110.153',
     },
     watch: {
         ignored: ['**/storage/framework/views/**'],

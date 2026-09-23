@@ -275,7 +275,6 @@
 
         </div>
 
-
         <div class="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
 
             {{-- Header --}}
@@ -294,7 +293,6 @@
 
                     </div>
 
-
                     {{-- Header Content --}}
                     <div class="px-6 pb-12 text-center sm:px-10 lg:px-14 lg:py-12 lg:text-left">
 
@@ -312,13 +310,14 @@
 
             </div>
 
-
             {{-- Success Message --}}
             @if (session('success'))
                 <div class="mb-6 rounded-2xl border border-green-200 bg-green-50 px-6 py-5 shadow-sm">
+
                     <div class="flex items-start gap-4">
 
                         <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-green-100 text-green-600">
+
                             <svg
                                 class="h-5 w-5"
                                 fill="none"
@@ -332,9 +331,11 @@
                                     d="M5 13l4 4L19 7"
                                 />
                             </svg>
+
                         </div>
 
                         <div>
+
                             <h2 class="text-base font-semibold text-green-800">
                                 Lamaran Berhasil Dikirim
                             </h2>
@@ -342,19 +343,22 @@
                             <p class="mt-1 text-sm leading-6 text-green-700">
                                 {{ session('success') }}
                             </p>
+
                         </div>
 
                     </div>
+
                 </div>
             @endif
-
 
             {{-- Error Message --}}
             @if (session('error'))
                 <div class="mb-6 rounded-2xl border border-red-200 bg-red-50 px-6 py-5 shadow-sm">
+
                     <div class="flex items-start gap-4">
 
                         <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-100 text-red-600">
+
                             <svg
                                 class="h-5 w-5"
                                 fill="none"
@@ -368,9 +372,11 @@
                                     d="M6 18L18 6M6 6L18 18"
                                 />
                             </svg>
+
                         </div>
 
                         <div>
+
                             <h2 class="text-base font-semibold text-red-800">
                                 Lamaran Belum Berhasil Dikirim
                             </h2>
@@ -378,19 +384,22 @@
                             <p class="mt-1 text-sm leading-6 text-red-700">
                                 {{ session('error') }}
                             </p>
+
                         </div>
 
                     </div>
+
                 </div>
             @endif
-
 
             {{-- Validation Error --}}
             @if ($errors->any())
                 <div class="mb-6 rounded-2xl border border-red-200 bg-red-50 px-6 py-5 shadow-sm">
+
                     <div class="flex items-start gap-4">
 
                         <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-100 text-red-600">
+
                             <svg
                                 class="h-5 w-5"
                                 fill="none"
@@ -404,24 +413,29 @@
                                     d="M6 18L18 6M6 6L18 18"
                                 />
                             </svg>
+
                         </div>
 
                         <div>
+
                             <h2 class="text-base font-semibold text-red-800">
                                 Data Belum Lengkap
                             </h2>
 
                             <ul class="mt-2 list-disc space-y-1 pl-5 text-sm leading-6 text-red-700">
+
                                 @foreach ($errors->all() as $error)
                                     <li>{{ $error }}</li>
                                 @endforeach
+
                             </ul>
+
                         </div>
 
                     </div>
+
                 </div>
             @endif
-
 
             {{-- Form Container --}}
             <form
@@ -433,6 +447,13 @@
 
                 @csrf
 
+                <input
+                    type="hidden"
+                    id="job_posting_id"
+                    name="job_posting_id"
+                    value="{{ old('job_posting_id', $jobPostingId ?? '') }}"
+                >
+
                 {{-- Sections --}}
                 @include('applications.sections.data-lamaran')
                 @include('applications.sections.data-diri')
@@ -443,7 +464,6 @@
                 @include('applications.sections.informasi-tambahan')
                 @include('applications.sections.pernyataan-kandidat')
                 @include('applications.sections.berkas')
-
 
                 {{-- Submit --}}
                 <div class="mt-12 border-t border-slate-200 pt-8">
@@ -469,31 +489,105 @@
 
 @endsection
 
-
 <script>
     document.addEventListener('DOMContentLoaded', function () {
 
         const formasi = document.getElementById('formasi');
+
         const bidangWrapper = document.getElementById('bidang-studi-wrapper');
         const bidangStudi = document.getElementById('bidang_studi');
 
-        function toggleBidangStudi() {
+        const bagianWrapper = document.getElementById('bagian-wrapper');
+        const bagian = document.getElementById('bagian');
 
+        const jobPostingId = document.getElementById('job_posting_id');
+
+        if (!formasi) {
+            return;
+        }
+
+        {{-- Data awal lowongan --}}
+        const initialFormasi = formasi.value;
+        const initialBidangStudi = bidangStudi ? bidangStudi.value : '';
+        const initialBagian = bagian ? bagian.value : '';
+        const initialJobPostingId = jobPostingId ? jobPostingId.value : '';
+
+        function toggleSubgroup() {
             const isGuru = formasi.value === 'Guru Bidang Studi';
+            const isKaryawan = formasi.value === 'Karyawan';
 
-            bidangWrapper.classList.toggle('hidden', !isGuru);
+            if (bidangWrapper && bidangStudi) {
+                bidangWrapper.classList.toggle('hidden', !isGuru);
+                bidangStudi.disabled = !isGuru;
+                bidangStudi.required = isGuru;
 
-            bidangStudi.disabled = !isGuru;
-            bidangStudi.required = isGuru;
+                if (!isGuru) {
+                    bidangStudi.value = '';
+                }
+            }
 
-            if (!isGuru) {
-                bidangStudi.value = '';
+            if (bagianWrapper && bagian) {
+                bagianWrapper.classList.toggle('hidden', !isKaryawan);
+                bagian.disabled = !isKaryawan;
+                bagian.required = isKaryawan;
+
+                if (!isKaryawan) {
+                    bagian.value = '';
+                }
             }
         }
 
-        formasi.addEventListener('change', toggleBidangStudi);
+        function syncJobPostingReference() {
+            if (!initialJobPostingId || !jobPostingId) {
+                return;
+            }
 
-        toggleBidangStudi();
+            const formasiSesuai =
+                formasi.value === initialFormasi;
 
+            const bidangStudiSesuai =
+                initialFormasi !== 'Guru Bidang Studi'
+                || (
+                    bidangStudi
+                    && bidangStudi.value === initialBidangStudi
+                );
+
+            const bagianSesuai =
+                initialFormasi !== 'Karyawan'
+                || (
+                    bagian
+                    && bagian.value === initialBagian
+                );
+
+            if (
+                formasiSesuai
+                && bidangStudiSesuai
+                && bagianSesuai
+            ) {
+                jobPostingId.value = initialJobPostingId;
+            } else {
+                jobPostingId.value = '';
+            }
+        }
+
+        formasi.addEventListener('change', function () {
+            toggleSubgroup();
+            syncJobPostingReference();
+        });
+
+        if (bidangStudi) {
+            bidangStudi.addEventListener('change', function () {
+                syncJobPostingReference();
+            });
+        }
+
+        if (bagian) {
+            bagian.addEventListener('change', function () {
+                syncJobPostingReference();
+            });
+        }
+
+        toggleSubgroup();
+        syncJobPostingReference();
     });
 </script>

@@ -10,19 +10,30 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
 
-    $jobs = \App\Models\JobPosting::where('is_active', true)
-        ->latest()
+    $today = today();
+
+    $jobs = JobPosting::query()
+        ->where('is_active', true)
+        ->whereDate('opened_at', '<=', $today)
+        ->whereDate('closed_at', '>=', $today)
+        ->latest('opened_at')
+        ->latest('id')
         ->get();
 
-    return view(
-        'home',
-        compact('jobs')
-    );
+    return view('home', compact('jobs'));
 });
+
 
 Route::get('/lowongan', function () {
 
-    $jobs = \App\Models\JobPosting::latest()
+    $today = today();
+
+    $jobs = JobPosting::query()
+        ->where('is_active', true)
+        ->whereDate('opened_at', '<=', $today)
+        ->whereDate('closed_at', '>=', $today)
+        ->latest('opened_at')
+        ->latest('id')
         ->get();
 
     return view(
@@ -30,6 +41,7 @@ Route::get('/lowongan', function () {
         compact('jobs')
     );
 })->name('jobs.index');
+
 
 Route::get('/lamar', [ApplicationController::class, 'create'])
     ->name('applications.create');
@@ -57,35 +69,61 @@ Route::middleware('auth')->prefix('admin')->group(function () {
 
     Route::get('/', function () {
 
-        $totalPendaftar = Application::count();
+        $today = today();
 
-        $pendaftarBaru = Application::whereDate(
-            'created_at',
-            today()
-        )->count();
+        $lowonganAktif = JobPosting::query()
+            ->where('is_active', true)
+            ->whereDate('opened_at', '<=', $today)
+            ->whereDate('closed_at', '>=', $today)
+            ->withCount('applications')
+            ->latest('opened_at')
+            ->latest('id')
+            ->get();
 
-        $lowonganAktif = JobPosting::where(
-            'is_active',
-            true
-        )->count();
+        $totalPendaftar = $lowonganAktif->sum(
+            'applications_count'
+        );
+
+        $pendaftarBaru = Application::query()
+            ->whereDate('created_at', $today)
+            ->whereHas('jobPosting', function ($query) use ($today) {
+
+                $query
+                    ->where('is_active', true)
+                    ->whereDate('opened_at', '<=', $today)
+                    ->whereDate('closed_at', '>=', $today);
+
+            })
+            ->count();
+
+        $jumlahLowonganAktif = $lowonganAktif->count();
 
         return view(
             'admin.dashboard',
             compact(
                 'totalPendaftar',
                 'pendaftarBaru',
+                'jumlahLowonganAktif',
                 'lowonganAktif'
             )
         );
+
     })->name('admin.dashboard');
 
-    Route::get('/pendaftar', [AdminApplicationController::class, 'index'])
-        ->name('admin.applications.index');
 
-    Route::delete('/pendaftar/{application}', [AdminApplicationController::class, 'destroy'])
-        ->name('admin.applications.destroy');
+    Route::get(
+        '/pendaftar',
+        [AdminApplicationController::class, 'index']
+    )->name('admin.applications.index');
+
+
+    Route::delete(
+        '/pendaftar/{application}',
+        [AdminApplicationController::class, 'destroy']
+    )->name('admin.applications.destroy');
+
 
     Route::resource('lowongan', JobPostingController::class)
-    ->except(['show']);
+        ->except(['show']);
 
 });

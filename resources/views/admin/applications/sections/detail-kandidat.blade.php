@@ -26,11 +26,15 @@
                             {{ $application->name }}
                         </h3>
 
-                        <p class="mt-1 text-sm text-slate-400">
+                        <p
+                            data-print-hidden
+                            class="mt-1 text-sm text-slate-400"
+                        >
                             {{ $application->application_code }}
                         </p>
 
                     </div>
+
 
                     {{-- Tombol --}}
                     <div class="flex w-full flex-wrap gap-2 xl:w-auto">
@@ -48,6 +52,7 @@
 
                         @endif
 
+
                         <button
                             type="button"
                             onclick="printCandidate({{ $application->id }})"
@@ -55,6 +60,7 @@
                         >
                             Print
                         </button>
+
 
                         <form
                             method="POST"
@@ -75,6 +81,7 @@
 
                         </form>
 
+
                         <button
                             type="button"
                             onclick="toggleCandidate({{ $application->id }})"
@@ -89,6 +96,7 @@
 
             </div>
 
+
             {{-- Detail Content --}}
             <div class="w-full min-w-0 p-3 sm:p-5 lg:p-6">
 
@@ -102,6 +110,7 @@
                         </h4>
 
                     </div>
+
 
                     {{-- Informasi --}}
                     <div class="grid min-w-0 grid-cols-1 gap-6 p-5 lg:grid-cols-[minmax(0,1fr)_150px]">
@@ -120,6 +129,7 @@
 
                             </div>
 
+
                             <div class="min-w-0">
 
                                 <p class="text-xs font-medium text-slate-400">
@@ -132,6 +142,7 @@
 
                             </div>
 
+
                             <div class="min-w-0">
 
                                 <p class="text-xs font-medium text-slate-400">
@@ -139,11 +150,17 @@
                                 </p>
 
                                 <p class="mt-1 break-words text-sm text-slate-700">
+
                                     {{ $application->tempat_lahir ?: '-' }},
-                                    {{ $application->tanggal_lahir ? $application->tanggal_lahir->format('d F Y') : '-' }}
+
+                                    {{ $application->tanggal_lahir
+                                        ? $application->tanggal_lahir->format('d F Y')
+                                        : '-' }}
+
                                 </p>
 
                             </div>
+
 
                             <div class="min-w-0">
 
@@ -157,6 +174,7 @@
 
                             </div>
 
+
                             <div class="min-w-0">
 
                                 <p class="text-xs font-medium text-slate-400">
@@ -168,6 +186,7 @@
                                 </p>
 
                             </div>
+
 
                             <div class="min-w-0">
 
@@ -181,6 +200,7 @@
 
                             </div>
 
+
                             <div class="min-w-0 sm:col-span-2">
 
                                 <p class="text-xs font-medium text-slate-400">
@@ -193,6 +213,7 @@
 
                             </div>
 
+
                             <div class="min-w-0">
 
                                 <p class="text-xs font-medium text-slate-400">
@@ -204,6 +225,7 @@
                                 </p>
 
                             </div>
+
 
                             <div class="min-w-0">
 
@@ -218,6 +240,7 @@
                             </div>
 
                         </div>
+
 
                         {{-- Foto --}}
                         <div class="flex items-start justify-center lg:justify-end">
@@ -248,6 +271,7 @@
 
                 </section>
 
+
                 {{-- Data Lamaran --}}
                 <section class="candidate-section mt-5 w-full min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white">
 
@@ -259,8 +283,10 @@
 
                     </div>
 
+
                     <div class="grid min-w-0 grid-cols-1 gap-x-8 gap-y-5 p-5 sm:grid-cols-2">
 
+                        {{-- Formasi --}}
                         <div class="min-w-0">
 
                             <p class="text-xs font-medium text-slate-400">
@@ -273,21 +299,44 @@
 
                         </div>
 
-                        <div class="min-w-0">
 
-                            <p class="text-xs font-medium text-slate-400">
-                                Bidang Studi
-                            </p>
+                        {{-- Bidang Studi Guru --}}
+                        @if ($application->formasi === 'Guru Bidang Studi')
 
-                            <p class="mt-1 break-words text-sm text-slate-700">
-                                {{ $application->bidang_studi ?: '-' }}
-                            </p>
+                            <div class="min-w-0">
 
-                        </div>
+                                <p class="text-xs font-medium text-slate-400">
+                                    Bidang Studi
+                                </p>
+
+                                <p class="mt-1 break-words text-sm text-slate-700">
+                                    {{ $application->bidang_studi ?: '-' }}
+                                </p>
+
+                            </div>
+
+
+                        {{-- Bagian Karyawan --}}
+                        @elseif ($application->formasi === 'Karyawan')
+
+                            <div class="min-w-0">
+
+                                <p class="text-xs font-medium text-slate-400">
+                                    Bagian
+                                </p>
+
+                                <p class="mt-1 break-words text-sm text-slate-700">
+                                    {{ $application->bagian ?: '-' }}
+                                </p>
+
+                            </div>
+
+                        @endif
 
                     </div>
 
                 </section>
+
 
                 {{-- Pendidikan --}}
                 <section class="candidate-section mt-5 w-full min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white">
@@ -299,6 +348,7 @@
                         </h4>
 
                     </div>
+
 
                     <div class="grid min-w-0 grid-cols-1 gap-x-8 gap-y-5 p-5 sm:grid-cols-2">
 
@@ -314,6 +364,7 @@
 
                         </div>
 
+
                         <div class="min-w-0">
 
                             <p class="text-xs font-medium text-slate-400">
@@ -325,6 +376,7 @@
                             </p>
 
                         </div>
+
 
                         <div class="min-w-0">
 
@@ -338,6 +390,7 @@
 
                         </div>
 
+
                         <div class="min-w-0">
 
                             <p class="text-xs font-medium text-slate-400">
@@ -350,6 +403,7 @@
 
                         </div>
 
+
                         <div class="min-w-0">
 
                             <p class="text-xs font-medium text-slate-400">
@@ -361,6 +415,7 @@
                             </p>
 
                         </div>
+
 
                         <div class="min-w-0">
 
@@ -378,6 +433,7 @@
 
                 </section>
 
+
                 {{-- Kualifikasi --}}
                 <section class="candidate-section mt-5 w-full min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white">
 
@@ -388,6 +444,7 @@
                         </h4>
 
                     </div>
+
 
                     <div class="grid min-w-0 grid-cols-1 gap-x-8 gap-y-5 p-5 sm:grid-cols-2">
 
@@ -402,6 +459,7 @@
                             </p>
 
                         </div>
+
 
                         <div class="min-w-0">
 
@@ -419,6 +477,7 @@
 
                 </section>
 
+
                 {{-- Komitmen --}}
                 <section class="candidate-section mt-5 w-full min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white">
 
@@ -429,6 +488,7 @@
                         </h4>
 
                     </div>
+
 
                     <div class="grid min-w-0 grid-cols-1 gap-x-8 gap-y-5 p-5 sm:grid-cols-2">
 
@@ -444,6 +504,7 @@
 
                         </div>
 
+
                         <div class="min-w-0">
 
                             <p class="text-xs font-medium text-slate-400">
@@ -455,6 +516,7 @@
                             </p>
 
                         </div>
+
 
                         <div class="min-w-0">
 
@@ -472,6 +534,7 @@
 
                 </section>
 
+
                 {{-- Pengalaman & Prestasi --}}
                 <section class="candidate-section mt-5 w-full min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white">
 
@@ -482,6 +545,7 @@
                         </h4>
 
                     </div>
+
 
                     <div class="space-y-5 p-5">
 
@@ -497,6 +561,7 @@
 
                         </div>
 
+
                         <div class="min-w-0">
 
                             <p class="text-xs font-medium text-slate-400">
@@ -508,6 +573,7 @@
                             </p>
 
                         </div>
+
 
                         <div class="min-w-0">
 
@@ -521,6 +587,7 @@
 
                         </div>
 
+
                         <div class="min-w-0">
 
                             <p class="text-xs font-medium text-slate-400">
@@ -532,6 +599,7 @@
                             </p>
 
                         </div>
+
 
                         <div class="min-w-0">
 
@@ -549,6 +617,7 @@
 
                 </section>
 
+
                 {{-- Bahasa & Sosial Media --}}
                 <section class="candidate-section mt-5 w-full min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white">
 
@@ -559,6 +628,7 @@
                         </h4>
 
                     </div>
+
 
                     <div class="grid min-w-0 grid-cols-1 gap-x-8 gap-y-5 p-5 sm:grid-cols-2">
 
@@ -584,6 +654,7 @@
 
                         </div>
 
+
                         <div class="min-w-0">
 
                             <p class="text-xs font-medium text-slate-400">
@@ -596,6 +667,7 @@
 
                         </div>
 
+
                         <div class="min-w-0">
 
                             <p class="text-xs font-medium text-slate-400">
@@ -607,6 +679,7 @@
                             </p>
 
                         </div>
+
 
                         <div class="min-w-0">
 
@@ -624,6 +697,7 @@
 
                 </section>
 
+
                 {{-- Informasi Tambahan --}}
                 <section class="candidate-section mt-5 w-full min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white">
 
@@ -634,6 +708,7 @@
                         </h4>
 
                     </div>
+
 
                     <div class="grid min-w-0 grid-cols-1 gap-x-8 gap-y-5 p-5 sm:grid-cols-2">
 
@@ -649,6 +724,7 @@
 
                         </div>
 
+
                         <div class="min-w-0">
 
                             <p class="text-xs font-medium text-slate-400">
@@ -660,6 +736,7 @@
                             </p>
 
                         </div>
+
 
                         <div class="min-w-0">
 
@@ -677,6 +754,7 @@
 
                 </section>
 
+
                 {{-- Pernyataan --}}
                 <section class="candidate-section mt-5 w-full min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white">
 
@@ -688,6 +766,7 @@
 
                     </div>
 
+
                     <div class="p-5">
 
                         <div class="flex min-w-0 flex-col gap-3 rounded-xl bg-slate-50 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
@@ -695,6 +774,7 @@
                             <p class="break-words text-sm leading-6 text-slate-600">
                                 Kandidat menyatakan seluruh data yang diberikan benar.
                             </p>
+
 
                             @if ($application->pernyataan_kandidat)
 
@@ -716,10 +796,14 @@
 
                 </section>
 
+
                 {{-- Detail Footer --}}
                 <div class="mt-5 flex flex-col gap-2 border-t border-slate-200 pt-4 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between">
 
-                    <span class="break-all">
+                    <span
+                        data-print-hidden
+                        class="break-all"
+                    >
                         {{ $application->application_code }}
                     </span>
 

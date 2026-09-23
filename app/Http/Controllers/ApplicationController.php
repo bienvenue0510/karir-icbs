@@ -3,11 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\Application;
+use App\Models\JobPosting;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Illuminate\Validation\Rule;
@@ -16,24 +16,93 @@ class ApplicationController extends Controller
 {
     public function create(Request $request): View
     {
-        $selectedFormasi = $request->query('formasi');
-        $selectedBidangStudi = $request->query('bidang_studi');
+        $jobPosting = null;
+
+        if ($request->filled('job_posting_id')) {
+            $jobPosting = JobPosting::find(
+                $request->input('job_posting_id')
+            );
+        }
+
+        $selectedFormasi = $jobPosting?->formasi
+            ?? $request->query('formasi');
+
+        $selectedBidangStudi = $jobPosting?->formasi === 'Guru Bidang Studi'
+            ? ($jobPosting->bagian ?? $jobPosting->bidang_studi)
+            : $request->query('bidang_studi');
+
+        $selectedBagian = $jobPosting?->formasi === 'Karyawan'
+            ? $jobPosting->bagian
+            : $request->query('bagian');
+
+        $jobPostingId = $jobPosting?->id
+            ?? $request->query('job_posting_id');
 
         return view(
             'applications.create',
             compact(
                 'selectedFormasi',
-                'selectedBidangStudi'
+                'selectedBidangStudi',
+                'selectedBagian',
+                'jobPostingId'
             )
         );
     }
 
     public function store(Request $request): RedirectResponse
     {
+        $jobPosting = null;
+
+        if ($request->filled('job_posting_id')) {
+            $jobPosting = JobPosting::find(
+                $request->input('job_posting_id')
+            );
+        }
+
+        /*
+         * Gunakan pilihan pelamar sebagai sumber data utama.
+         */
+        $selectedFormasi = $request->input('formasi');
+        $selectedBidangStudi = $request->input('bidang_studi');
+        $selectedBagian = $request->input('bagian');
+
+        $isGuru = $selectedFormasi === 'Guru Bidang Studi';
+        $isKaryawan = $selectedFormasi === 'Karyawan';
+
         $validated = $request->validate([
             // Data Lamaran
-            'formasi' => ['required', 'string', 'max:255'],
-            'bidang_studi' => ['nullable', 'string', 'max:255'],
+            'job_posting_id' => [
+                'nullable',
+                'integer',
+                'exists:job_postings,id',
+            ],
+
+            'formasi' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::in([
+                    'Guru Bidang Studi',
+                    'Pembina Asrama (Musyrif)',
+                    'Tenaga Kesehatan',
+                    'Karyawan',
+                    'Sekuriti',
+                ]),
+            ],
+
+            'bidang_studi' => [
+                Rule::requiredIf($isGuru),
+                'nullable',
+                'string',
+                'max:255',
+            ],
+
+            'bagian' => [
+                Rule::requiredIf($isKaryawan),
+                'nullable',
+                'string',
+                'max:255',
+            ],
 
             // Data Diri
             'name' => ['required', 'string', 'max:255'],
@@ -47,21 +116,32 @@ class ApplicationController extends Controller
                 'in:Menikah,Belum Menikah,Duda/Janda',
             ],
             'alamat_ktp' => ['required', 'string'],
-            'kota_kabupaten_asal' => ['required', 'string', 'max:255'],
+            'kota_kabupaten_asal' => [
+                'required',
+                'string',
+                'max:255',
+            ],
             'alamat_saat_ini' => ['nullable', 'string'],
 
             // Kualifikasi & Pendidikan
-            'pendidikan_terakhir' => ['required', 'string', 'max:100'],
+            'pendidikan_terakhir' => [
+                'required',
+                'string',
+                'max:100',
+            ],
+
             'nama_institusi_pendidikan' => [
                 'required',
                 'string',
                 'max:255',
             ],
+
             'program_studi_pendidikan' => [
                 'required',
                 'string',
                 'max:255',
             ],
+
             'ipk' => [
                 'nullable',
                 'numeric',
@@ -82,11 +162,13 @@ class ApplicationController extends Controller
                         );
                 }),
             ],
+
             'tahun_penerbitan_ijazah' => [
                 'required',
                 'integer',
                 'digits:4',
             ],
+
             'aktivitas_pendidikan' => [
                 'required',
                 'string',
@@ -97,14 +179,22 @@ class ApplicationController extends Controller
                 'required',
                 'string',
             ],
+
             'merokok' => [
                 'required',
                 'boolean',
             ],
 
             // Komitmen
-            'komitmen_masa_tugas' => ['required', 'string'],
-            'komitmen_tidak_mengikuti_seleksi_lain' => ['nullable', 'string'],
+            'komitmen_masa_tugas' => [
+                'required',
+                'string',
+            ],
+
+            'komitmen_tidak_mengikuti_seleksi_lain' => [
+                'nullable',
+                'string',
+            ],
 
             // Pengalaman
             'kursus_pelatihan' => ['nullable', 'string'],
@@ -116,22 +206,44 @@ class ApplicationController extends Controller
             // Bahasa & Media Sosial
             'bahasa_asing' => ['nullable', 'array'],
             'bahasa_asing.*' => ['string', 'max:100'],
-            'bahasa_asing_lainnya' => ['nullable', 'string', 'max:100'],
+            'bahasa_asing_lainnya' => [
+                'nullable',
+                'string',
+                'max:100',
+            ],
+
             'facebook' => ['required', 'string', 'max:255'],
             'instagram' => ['required', 'string', 'max:255'],
             'tiktok' => ['required', 'string', 'max:255'],
 
             // Informasi Tambahan
-            'riwayat_penyakit' => ['required', 'string'],
-            'riwayat_kecelakaan' => ['required', 'string'],
-            'kepemilikan_kendaraan' => ['nullable', 'string', 'max:255'],
+            'riwayat_penyakit' => [
+                'required',
+                'string',
+            ],
+
+            'riwayat_kecelakaan' => [
+                'required',
+                'string',
+            ],
+
+            'kepemilikan_kendaraan' => [
+                'nullable',
+                'string',
+                'max:255',
+            ],
 
             // Pernyataan Kandidat
             'pernyataan_1' => ['accepted'],
             'pernyataan_2' => ['accepted'],
             'pernyataan_3' => ['accepted'],
             'pernyataan_4' => ['accepted'],
-            'kesediaan_pembina_asrama' => ['required', 'string', 'max:255'],
+
+            'kesediaan_pembina_asrama' => [
+                'required',
+                'string',
+                'max:255',
+            ],
 
             // Berkas
             'foto_diri' => [
@@ -150,11 +262,89 @@ class ApplicationController extends Controller
         ]);
 
         /*
+         * Tentukan apakah lamaran benar-benar terkait
+         * dengan lowongan yang dipilih.
+         */
+        $matchedJobPostingId = null;
+
+        if ($jobPosting) {
+            $jobPostingFormasi = trim(
+                (string) $jobPosting->formasi
+            );
+
+            $applicationFormasi = trim(
+                (string) $validated['formasi']
+            );
+
+            $formasiMatch =
+                $jobPostingFormasi === $applicationFormasi;
+
+            $subgroupMatch = true;
+
+            if ($jobPostingFormasi === 'Guru Bidang Studi') {
+                $jobPostingBidangStudi = trim(
+                    (string) (
+                        $jobPosting->bagian
+                        ?? $jobPosting->bidang_studi
+                        ?? ''
+                    )
+                );
+
+                $applicationBidangStudi = trim(
+                    (string) (
+                        $validated['bidang_studi']
+                        ?? ''
+                    )
+                );
+
+                $subgroupMatch =
+                    $jobPostingBidangStudi === $applicationBidangStudi;
+            }
+
+            if ($jobPostingFormasi === 'Karyawan') {
+                $jobPostingBagian = trim(
+                    (string) (
+                        $jobPosting->bagian
+                        ?? ''
+                    )
+                );
+
+                $applicationBagian = trim(
+                    (string) (
+                        $validated['bagian']
+                        ?? ''
+                    )
+                );
+
+                $subgroupMatch =
+                    $jobPostingBagian === $applicationBagian;
+            }
+
+            if ($formasiMatch && $subgroupMatch) {
+                $matchedJobPostingId = $jobPosting->id;
+            }
+        }
+
+        /*
+         * Jika pilihan pelamar berbeda dari lowongan awal,
+         * job_posting_id tidak disimpan agar tidak masuk
+         * hitungan pendaftar lowongan tersebut.
+         */
+        $validated['job_posting_id'] = $matchedJobPostingId;
+
+        /*
+         * Pastikan subgroup hanya tersimpan sesuai formasi.
+         */
+        if (!$isGuru) {
+            $validated['bidang_studi'] = null;
+        }
+
+        if (!$isKaryawan) {
+            $validated['bagian'] = null;
+        }
+
+        /*
          * Tentukan alamat saat ini.
-         *
-         * Jika checkbox "Alamat saat ini sama dengan KTP"
-         * dicentang, frontend tidak mengirim alamat_saat_ini.
-         * Database akan menyimpan keterangan tersebut.
          */
         $alamatSaatIni = $validated['alamat_saat_ini']
             ?? 'Alamat saat ini sama dengan KTP';
@@ -175,6 +365,17 @@ class ApplicationController extends Controller
                 );
             }
         }
+
+        /*
+         * Tentukan subgroup lamaran.
+         */
+        $bidangStudi = $isGuru
+            ? $validated['bidang_studi']
+            : null;
+
+        $bagian = $isKaryawan
+            ? $validated['bagian']
+            : null;
 
         /*
          * Generate kode lamaran.
@@ -207,6 +408,7 @@ class ApplicationController extends Controller
          */
         $application = Application::create([
             'application_code' => $applicationCode,
+            'job_posting_id' => $matchedJobPostingId,
 
             // Data Diri
             'name' => $validated['name'],
@@ -215,7 +417,8 @@ class ApplicationController extends Controller
             'email' => $validated['email'],
             'phone' => $validated['phone'],
             'jenis_kelamin' => $validated['jenis_kelamin'],
-            'status_perkawinan' => $validated['status_perkawinan'],
+            'status_perkawinan' =>
+                $validated['status_perkawinan'],
             'alamat_ktp' => $validated['alamat_ktp'],
             'kota_kabupaten_asal' =>
                 $validated['kota_kabupaten_asal'],
@@ -223,7 +426,8 @@ class ApplicationController extends Controller
 
             // Data Lamaran
             'formasi' => $validated['formasi'],
-            'bidang_studi' => $validated['bidang_studi'] ?? null,
+            'bidang_studi' => $bidangStudi,
+            'bagian' => $bagian,
 
             // Kualifikasi & Pendidikan
             'pendidikan_terakhir' =>
@@ -235,8 +439,7 @@ class ApplicationController extends Controller
             'program_studi_pendidikan' =>
                 $validated['program_studi_pendidikan'],
 
-            'ipk' =>
-                $validated['ipk'] ?? null,
+            'ipk' => $validated['ipk'] ?? null,
 
             'tahun_penerbitan_ijazah' =>
                 $validated['tahun_penerbitan_ijazah'],
@@ -248,8 +451,7 @@ class ApplicationController extends Controller
             'rekrutmen_instansi_lain' =>
                 $validated['rekrutmen_instansi_lain'],
 
-            'merokok' =>
-                $validated['merokok'],
+            'merokok' => $validated['merokok'],
 
             // Komitmen
             'komitmen_masa_tugas' =>
@@ -307,7 +509,8 @@ class ApplicationController extends Controller
 
         $safeName = Str::slug($validated['name']);
 
-        $fotoExtension = $fotoDiri->getClientOriginalExtension();
+        $fotoExtension =
+            $fotoDiri->getClientOriginalExtension();
 
         $fotoFileName =
             $applicationCode . '_' .
@@ -317,9 +520,6 @@ class ApplicationController extends Controller
 
         /*
          * Simpan foto diri ke storage lokal.
-         *
-         * Foto lokal digunakan oleh Admin Panel.
-         * Google Drive tetap digunakan sebagai arsip SDM.
          */
         $fotoPath = $fotoDiri->storeAs(
             'applications',
@@ -340,11 +540,6 @@ class ApplicationController extends Controller
         /*
          * Kirim seluruh data lamaran + foto + PDF
          * ke Google Apps Script.
-         *
-         * Apps Script menangani:
-         * - Foto diri → Google Drive
-         * - Berkas lamaran → Google Drive
-         * - Data pelamar → Google Sheets
          */
         try {
             $response = Http::asJson()
@@ -358,33 +553,53 @@ class ApplicationController extends Controller
                         ),
 
                         // Data Lamaran
-                        'application_code' => $applicationCode,
-                        'formasi' => $validated['formasi'],
+                        'application_code' =>
+                            $applicationCode,
+
+                        'formasi' =>
+                            $validated['formasi'],
+
                         'bidang_studi' =>
-                            $validated['bidang_studi'] ?? null,
+                            $bidangStudi,
+
+                        'bagian' =>
+                            $bagian,
 
                         // Data Diri
                         'name' => $validated['name'],
+
                         'tempat_lahir' =>
                             $validated['tempat_lahir'],
+
                         'tanggal_lahir' =>
                             $validated['tanggal_lahir'],
+
                         'email' => $validated['email'],
+
                         'phone' => $validated['phone'],
+
                         'jenis_kelamin' =>
                             $validated['jenis_kelamin'],
+
                         'status_perkawinan' =>
                             $validated['status_perkawinan'],
+
                         'alamat_ktp' =>
                             $validated['alamat_ktp'],
+
                         'kota_kabupaten_asal' =>
-                            $validated['kota_kabupaten_asal'],
+                            $validated[
+                                'kota_kabupaten_asal'
+                            ],
+
                         'alamat_saat_ini' =>
                             $alamatSaatIni,
 
                         // Kualifikasi & Pendidikan
                         'pendidikan_terakhir' =>
-                            $validated['pendidikan_terakhir'],
+                            $validated[
+                                'pendidikan_terakhir'
+                            ],
 
                         'nama_institusi_pendidikan' =>
                             $validated[
@@ -405,18 +620,24 @@ class ApplicationController extends Controller
                             ],
 
                         'aktivitas_pendidikan' =>
-                            $validated['aktivitas_pendidikan'],
+                            $validated[
+                                'aktivitas_pendidikan'
+                            ],
 
                         // Kualifikasi & Rekrutmen
                         'rekrutmen_instansi_lain' =>
-                            $validated['rekrutmen_instansi_lain'],
+                            $validated[
+                                'rekrutmen_instansi_lain'
+                            ],
 
                         'merokok' =>
                             $validated['merokok'],
 
                         // Komitmen
                         'komitmen_masa_tugas' =>
-                            $validated['komitmen_masa_tugas'] ?? null,
+                            $validated[
+                                'komitmen_masa_tugas'
+                            ] ?? null,
 
                         'komitmen_tidak_mengikuti_seleksi_lain' =>
                             $validated[
@@ -425,57 +646,82 @@ class ApplicationController extends Controller
 
                         // Pengalaman
                         'kursus_pelatihan' =>
-                            $validated['kursus_pelatihan'] ?? null,
+                            $validated[
+                                'kursus_pelatihan'
+                            ] ?? null,
 
                         'pengalaman_kerja' =>
-                            $validated['pengalaman_kerja'] ?? null,
+                            $validated[
+                                'pengalaman_kerja'
+                            ] ?? null,
 
                         'pengalaman_organisasi' =>
-                            $validated['pengalaman_organisasi'] ?? null,
+                            $validated[
+                                'pengalaman_organisasi'
+                            ] ?? null,
 
                         'prestasi' =>
                             $validated['prestasi'] ?? null,
 
                         'alasan_bergabung' =>
-                            $validated['alasan_bergabung'] ?? null,
+                            $validated[
+                                'alasan_bergabung'
+                            ] ?? null,
 
                         // Bahasa & Media Sosial
                         'bahasa_asing' => $bahasaAsing,
 
-                        'facebook' => $validated['facebook'],
-                        'instagram' => $validated['instagram'],
-                        'tiktok' => $validated['tiktok'],
+                        'facebook' =>
+                            $validated['facebook'],
+
+                        'instagram' =>
+                            $validated['instagram'],
+
+                        'tiktok' =>
+                            $validated['tiktok'],
 
                         // Informasi Tambahan
                         'riwayat_penyakit' =>
-                            $validated['riwayat_penyakit'],
+                            $validated[
+                                'riwayat_penyakit'
+                            ],
 
                         'riwayat_kecelakaan' =>
-                            $validated['riwayat_kecelakaan'],
+                            $validated[
+                                'riwayat_kecelakaan'
+                            ],
 
                         'kepemilikan_kendaraan' =>
-                            $validated['kepemilikan_kendaraan'] ?? null,
+                            $validated[
+                                'kepemilikan_kendaraan'
+                            ] ?? null,
 
                         // Pembina Asrama
                         'kesediaan_pembina_asrama' =>
-                            $validated['kesediaan_pembina_asrama'],
+                            $validated[
+                                'kesediaan_pembina_asrama'
+                            ],
 
                         // Pernyataan Kandidat
                         'pernyataan_kandidat' => true,
 
                         // Foto Diri
-                        'foto_file_name' => $fotoFileName,
+                        'foto_file_name' =>
+                            $fotoFileName,
 
-                        'foto_file_base64' => base64_encode(
-                            $fotoDiri->get()
-                        ),
+                        'foto_file_base64' =>
+                            base64_encode(
+                                $fotoDiri->get()
+                            ),
 
                         // Berkas Lamaran
-                        'file_name' => $berkasFileName,
+                        'file_name' =>
+                            $berkasFileName,
 
-                        'file_base64' => base64_encode(
-                            $berkasLamaran->get()
-                        ),
+                        'file_base64' =>
+                            base64_encode(
+                                $berkasLamaran->get()
+                            ),
                     ]
                 );
 
@@ -492,10 +738,17 @@ class ApplicationController extends Controller
                 Log::error(
                     'Google Apps Script gagal memproses lamaran.',
                     [
-                        'application_code' => $applicationCode,
-                        'status' => $response->status(),
-                        'response' => $driveResult,
-                        'body' => $response->body(),
+                        'application_code' =>
+                            $applicationCode,
+
+                        'status' =>
+                            $response->status(),
+
+                        'response' =>
+                            $driveResult,
+
+                        'body' =>
+                            $response->body(),
                     ]
                 );
 
@@ -514,27 +767,38 @@ class ApplicationController extends Controller
             $application->update([
                 // Pas Foto
                 'foto_file_id' =>
-                    $driveResult['foto_file_id'] ?? null,
+                    $driveResult[
+                        'foto_file_id'
+                    ] ?? null,
 
                 'foto_file_url' =>
-                    $driveResult['foto_file_url'] ?? null,
+                    $driveResult[
+                        'foto_file_url'
+                    ] ?? null,
 
                 // Foto lokal untuk Admin Panel
                 'foto_path' => $fotoPath,
 
                 // Berkas PDF
                 'drive_file_id' =>
-                    $driveResult['file_id'] ?? null,
+                    $driveResult[
+                        'file_id'
+                    ] ?? null,
 
                 'drive_file_url' =>
-                    $driveResult['file_url'] ?? null,
+                    $driveResult[
+                        'file_url'
+                    ] ?? null,
             ]);
         } catch (\Throwable $e) {
             Log::error(
                 'Gagal mengirim data ke Google Apps Script.',
                 [
-                    'application_code' => $applicationCode,
-                    'error' => $e->getMessage(),
+                    'application_code' =>
+                        $applicationCode,
+
+                    'error' =>
+                        $e->getMessage(),
                 ]
             );
 

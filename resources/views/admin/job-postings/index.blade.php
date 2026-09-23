@@ -81,6 +81,10 @@
                             </th>
 
                             <th class="px-6 py-4 text-center text-xs font-semibold uppercase tracking-wider text-slate-500">
+                                Pendaftar
+                            </th>
+
+                            <th class="px-6 py-4 text-center text-xs font-semibold uppercase tracking-wider text-slate-500">
                                 Status
                             </th>
 
@@ -108,6 +112,14 @@
                                         {{ $jobPosting->formasi }}
                                     </div>
 
+                                    @if ($jobPosting->bagian)
+
+                                        <div class="mt-1 text-sm font-medium text-[#F15A24]">
+                                            {{ $jobPosting->bagian }}
+                                        </div>
+
+                                    @endif
+
                                 </td>
 
                                 <td class="max-w-xl px-6 py-5">
@@ -115,6 +127,22 @@
                                     <p class="line-clamp-2 text-sm leading-6 text-slate-500">
                                         {{ $jobPosting->deskripsi }}
                                     </p>
+
+                                </td>
+
+                                <td class="whitespace-nowrap px-6 py-5 text-center">
+
+                                    <div class="inline-flex min-w-[64px] flex-col items-center rounded-xl bg-[#17365D]/5 px-3 py-2">
+
+                                        <span class="text-lg font-bold text-[#17365D]">
+                                            {{ $jobPosting->applications_count }}
+                                        </span>
+
+                                        <span class="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+                                            Pendaftar
+                                        </span>
+
+                                    </div>
 
                                 </td>
 
@@ -152,6 +180,7 @@
                                             action="{{ route('lowongan.destroy', $jobPosting) }}"
                                             onsubmit="return confirm('Apakah Anda yakin ingin menghapus lowongan {{ addslashes($jobPosting->formasi) }}?');"
                                         >
+
                                             @csrf
                                             @method('DELETE')
 
@@ -175,7 +204,7 @@
                             <tr>
 
                                 <td
-                                    colspan="5"
+                                    colspan="6"
                                     class="px-6 py-12 text-center"
                                 >
 

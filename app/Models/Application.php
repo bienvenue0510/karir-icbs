@@ -8,6 +8,7 @@ class Application extends Model
 {
     protected $fillable = [
         'application_code',
+        'job_posting_id',
 
         // Data Diri
         'name',
@@ -24,6 +25,7 @@ class Application extends Model
         // Data Lamaran
         'formasi',
         'bidang_studi',
+        'bagian',
 
         // Pendidikan
         'pendidikan_terakhir',
@@ -82,5 +84,10 @@ class Application extends Model
             'merokok' => 'boolean',
             'pernyataan_kandidat' => 'boolean',
         ];
+    }
+
+    public function jobPosting()
+    {
+        return $this->belongsTo(JobPosting::class);
     }
 }

@@ -39,7 +39,7 @@
             </a>
 
             <a
-                href="{{ url('/#tentang') }}"
+                href="{{ url('/#footer') }}"
                 class="text-sm font-medium text-white/80 transition hover:text-white"
             >
                 About

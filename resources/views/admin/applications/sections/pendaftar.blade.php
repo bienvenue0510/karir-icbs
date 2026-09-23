@@ -9,12 +9,447 @@
         Data Pendaftar
     </h2>
 
-    <p class="mt-2 text-sm leading-6 text-slate-500">
+    <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
         Kelola dan lihat informasi kandidat yang telah mengirimkan
         lamaran melalui sistem Karir ICBS.
     </p>
 
 </div>
+
+
+{{-- Filter --}}
+<div class="mb-5 print:hidden">
+
+    <div class="flex flex-wrap items-center justify-between gap-3">
+
+        <button
+            type="button"
+            onclick="toggleApplicationFilter()"
+            id="filter-toggle-button"
+            class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-[#17365D] shadow-sm transition hover:border-[#17365D]/20 hover:bg-slate-50"
+        >
+
+            <svg
+                class="h-4 w-4"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+            >
+                <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M3 4h18M6 12h12M10 20h4"
+                />
+            </svg>
+
+            <span id="filter-toggle-text">
+                Filter
+            </span>
+
+            @if (
+                request()->filled('job_posting_id') ||
+                request()->filled('formasi') ||
+                request()->filled('bidang_studi') ||
+                request()->filled('bagian') ||
+                request()->filled('pendidikan_terakhir') ||
+                request()->filled('kota_kabupaten_asal') ||
+                request()->filled('search')
+            )
+
+                <span
+                    class="flex h-5 min-w-5 items-center justify-center rounded-full bg-[#F15A24] px-1.5 text-[10px] font-bold text-white"
+                >
+                    Aktif
+                </span>
+
+            @endif
+
+        </button>
+
+
+        <div class="text-sm text-slate-400">
+
+            <span class="font-semibold text-[#17365D]">
+                {{ $applications->total() }}
+            </span>
+
+            pendaftar
+
+        </div>
+
+    </div>
+
+
+    {{-- Filter Panel --}}
+    <div
+        id="application-filter-panel"
+        class="{{ request()->filled('job_posting_id') || request()->filled('formasi') || request()->filled('bidang_studi') || request()->filled('bagian') || request()->filled('pendidikan_terakhir') || request()->filled('kota_kabupaten_asal') || request()->filled('search') ? '' : 'hidden' }} mt-3 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
+    >
+
+        <form
+            method="GET"
+            action="{{ route('admin.applications.index') }}"
+        >
+
+            <div class="border-b border-slate-100 px-5 py-4 sm:px-6">
+
+                <div class="flex items-center justify-between gap-4">
+
+                    <div>
+
+                        <p class="text-sm font-bold text-[#17365D]">
+                            Filter Pendaftar
+                        </p>
+
+                        <p class="mt-1 text-xs text-slate-400">
+                            Gunakan beberapa filter sekaligus untuk mempersempit data kandidat.
+                        </p>
+
+                    </div>
+
+                    <button
+                        type="button"
+                        onclick="toggleApplicationFilter()"
+                        class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
+                        aria-label="Tutup filter"
+                    >
+                        ×
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <div class="grid gap-4 px-5 py-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+
+                {{-- Lowongan --}}
+                <div>
+
+                    <label
+                        for="filter-job-posting"
+                        class="mb-2 block text-xs font-semibold text-slate-600"
+                    >
+                        Lowongan
+                    </label>
+
+                    <select
+                        id="filter-job-posting"
+                        name="job_posting_id"
+                        class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-600 outline-none transition focus:border-[#17365D] focus:ring-2 focus:ring-[#17365D]/10"
+                    >
+
+                        <option value="">
+                            Semua Lowongan
+                        </option>
+
+                        @foreach ($jobPostings as $jobPosting)
+
+                            <option
+                                value="{{ $jobPosting->id }}"
+                                @selected(request('job_posting_id') == $jobPosting->id)
+                            >
+                                {{ $jobPosting->formasi }}
+                                @if ($jobPosting->bagian)
+                                    — {{ $jobPosting->bagian }}
+                                @elseif ($jobPosting->bidang_studi)
+                                    — {{ $jobPosting->bidang_studi }}
+                                @endif
+                            </option>
+
+                        @endforeach
+
+                    </select>
+
+                </div>
+
+
+                {{-- Formasi --}}
+                <div>
+
+                    <label
+                        for="filter-formasi"
+                        class="mb-2 block text-xs font-semibold text-slate-600"
+                    >
+                        Formasi
+                    </label>
+
+                    <select
+                        id="filter-formasi"
+                        name="formasi"
+                        class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-600 outline-none transition focus:border-[#17365D] focus:ring-2 focus:ring-[#17365D]/10"
+                    >
+
+                        <option value="">
+                            Semua Formasi
+                        </option>
+
+                        @foreach ($formasiOptions as $formasi)
+
+                            <option
+                                value="{{ $formasi }}"
+                                @selected(request('formasi') === $formasi)
+                            >
+                                {{ $formasi }}
+                            </option>
+
+                        @endforeach
+
+                    </select>
+
+                </div>
+
+
+                {{-- Bidang Studi --}}
+                <div>
+
+                    <label
+                        for="filter-bidang-studi"
+                        class="mb-2 block text-xs font-semibold text-slate-600"
+                    >
+                        Bidang Studi
+                    </label>
+
+                    <select
+                        id="filter-bidang-studi"
+                        name="bidang_studi"
+                        class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-600 outline-none transition focus:border-[#17365D] focus:ring-2 focus:ring-[#17365D]/10"
+                    >
+
+                        <option value="">
+                            Semua Bidang Studi
+                        </option>
+
+                        @foreach ($bidangStudiOptions as $bidangStudi)
+
+                            <option
+                                value="{{ $bidangStudi }}"
+                                @selected(request('bidang_studi') === $bidangStudi)
+                            >
+                                {{ $bidangStudi }}
+                            </option>
+
+                        @endforeach
+
+                    </select>
+
+                </div>
+
+
+                {{-- Bagian --}}
+                <div>
+
+                    <label
+                        for="filter-bagian"
+                        class="mb-2 block text-xs font-semibold text-slate-600"
+                    >
+                        Bagian
+                    </label>
+
+                    <select
+                        id="filter-bagian"
+                        name="bagian"
+                        class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-600 outline-none transition focus:border-[#17365D] focus:ring-2 focus:ring-[#17365D]/10"
+                    >
+
+                        <option value="">
+                            Semua Bagian
+                        </option>
+
+                        @foreach ($bagianOptions as $bagian)
+
+                            <option
+                                value="{{ $bagian }}"
+                                @selected(request('bagian') === $bagian)
+                            >
+                                {{ $bagian }}
+                            </option>
+
+                        @endforeach
+
+                    </select>
+
+                </div>
+
+
+                {{-- Pendidikan --}}
+                <div>
+
+                    <label
+                        for="filter-pendidikan"
+                        class="mb-2 block text-xs font-semibold text-slate-600"
+                    >
+                        Pendidikan Terakhir
+                    </label>
+
+                    <select
+                        id="filter-pendidikan"
+                        name="pendidikan_terakhir"
+                        class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-600 outline-none transition focus:border-[#17365D] focus:ring-2 focus:ring-[#17365D]/10"
+                    >
+
+                        <option value="">
+                            Semua Pendidikan
+                        </option>
+
+                        @foreach ($pendidikanOptions as $pendidikan)
+
+                            <option
+                                value="{{ $pendidikan }}"
+                                @selected(request('pendidikan_terakhir') === $pendidikan)
+                            >
+                                {{ $pendidikan }}
+                            </option>
+
+                        @endforeach
+
+                    </select>
+
+                </div>
+
+
+                {{-- Kota / Kabupaten --}}
+                <div>
+
+                    <label
+                        for="filter-kota"
+                        class="mb-2 block text-xs font-semibold text-slate-600"
+                    >
+                        Kota / Kabupaten Asal
+                    </label>
+
+                    <select
+                        id="filter-kota"
+                        name="kota_kabupaten_asal"
+                        class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-600 outline-none transition focus:border-[#17365D] focus:ring-2 focus:ring-[#17365D]/10"
+                    >
+
+                        <option value="">
+                            Semua Kota / Kabupaten
+                        </option>
+
+                        @foreach ($kotaOptions as $kota)
+
+                            <option
+                                value="{{ $kota }}"
+                                @selected(request('kota_kabupaten_asal') === $kota)
+                            >
+                                {{ $kota }}
+                            </option>
+
+                        @endforeach
+
+                    </select>
+
+                </div>
+
+
+                {{-- Search --}}
+                <div class="sm:col-span-2">
+
+                    <label
+                        for="filter-search"
+                        class="mb-2 block text-xs font-semibold text-slate-600"
+                    >
+                        Nama / Institusi Pendidikan
+                    </label>
+
+                    <input
+                        type="text"
+                        id="filter-search"
+                        name="search"
+                        value="{{ request('search') }}"
+                        placeholder="Cari nama kandidat atau institusi pendidikan..."
+                        class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-600 outline-none transition placeholder:text-slate-400 focus:border-[#17365D] focus:ring-2 focus:ring-[#17365D]/10"
+                    >
+
+                </div>
+
+            </div>
+
+
+            {{-- Filter Actions --}}
+            <div class="flex flex-col-reverse gap-2 border-t border-slate-100 bg-slate-50 px-5 py-4 sm:flex-row sm:items-center sm:justify-end sm:px-6">
+
+                <a
+                    href="{{ route('admin.applications.index') }}"
+                    class="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-100"
+                >
+                    Reset
+                </a>
+
+                <button
+                    type="submit"
+                    class="inline-flex items-center justify-center rounded-xl bg-[#17365D] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#102A48]"
+                >
+                    Terapkan Filter
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+{{-- Selected Recruitment --}}
+@if ($selectedJobPosting)
+
+    <div class="mb-5 rounded-2xl border border-[#17365D]/10 bg-[#17365D]/5 px-5 py-4 print:hidden sm:px-6">
+
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+
+            <div>
+
+                <p class="text-[10px] font-semibold uppercase tracking-[0.15em] text-[#F15A24]">
+                    Periode Rekrutmen
+                </p>
+
+                <h3 class="mt-1 text-base font-bold text-[#17365D]">
+                    {{ $selectedJobPosting->formasi }}
+
+                    @if ($selectedJobPosting->bagian)
+                        — {{ $selectedJobPosting->bagian }}
+                    @elseif ($selectedJobPosting->bidang_studi)
+                        — {{ $selectedJobPosting->bidang_studi }}
+                    @endif
+                </h3>
+
+                <p class="mt-1 text-xs text-slate-500">
+
+                    @if ($selectedJobPosting->opened_at)
+                        {{ $selectedJobPosting->opened_at->format('d M Y') }}
+                    @endif
+
+                    @if ($selectedJobPosting->opened_at && $selectedJobPosting->closed_at)
+                        —
+                    @endif
+
+                    @if ($selectedJobPosting->closed_at)
+                        {{ $selectedJobPosting->closed_at->format('d M Y') }}
+                    @endif
+
+                </p>
+
+            </div>
+
+
+            <a
+                href="{{ route('admin.applications.index') }}"
+                class="inline-flex w-fit items-center rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-[#17365D] transition hover:bg-slate-50"
+            >
+                Lihat Semua Pelamar
+            </a>
+
+        </div>
+
+    </div>
+
+@endif
+
 
 {{-- List Pendaftar --}}
 <div
@@ -70,6 +505,7 @@
 
             </thead>
 
+
             <tbody class="divide-y divide-slate-100">
 
                 @forelse ($applications as $application)
@@ -84,6 +520,7 @@
                         <td class="px-2 py-4 text-sm text-slate-500">
                             {{ $applications->firstItem() + $loop->index }}
                         </td>
+
 
                         {{-- Foto --}}
                         <td class="px-2 py-4">
@@ -106,8 +543,9 @@
 
                         </td>
 
+
                         {{-- Nama --}}
-                        <td class="px-2 py-4">
+                        <td class="px-4 py-4">
 
                             <div class="min-w-0">
 
@@ -123,6 +561,7 @@
 
                         </td>
 
+
                         {{-- Kota/Kabupaten Asal Pelamar --}}
                         <td class="px-2 py-4">
 
@@ -131,6 +570,7 @@
                             </p>
 
                         </td>
+
 
                         {{-- Formasi --}}
                         <td class="px-2 py-4">
@@ -141,6 +581,7 @@
 
                         </td>
 
+
                         {{-- Pendidikan --}}
                         <td class="px-2 py-4">
 
@@ -149,6 +590,7 @@
                             </p>
 
                         </td>
+
 
                         {{-- Institusi --}}
                         <td class="px-2 py-4">
@@ -159,6 +601,7 @@
 
                         </td>
 
+
                         {{-- Jurusan --}}
                         <td class="px-2 py-4">
 
@@ -168,6 +611,7 @@
 
                         </td>
 
+
                         {{-- Aksi --}}
                         <td class="px-2 py-4">
 
@@ -175,6 +619,10 @@
                                 type="button"
                                 onclick="toggleCandidate({{ $application->id }})"
                                 data-candidate-button="{{ $application->id }}"
+                                data-application-code="{{ $application->application_code }}"
+                                data-formasi="{{ $application->formasi }}"
+                                data-bidang-studi="{{ $application->bidang_studi }}"
+                                data-bagian="{{ $application->bagian }}"
                                 class="inline-flex w-full items-center justify-center rounded-lg bg-[#17365D] px-2 py-2.5 text-[10px] font-semibold leading-4 text-white transition hover:bg-[#102A48] sm:text-[11px]"
                             >
                                 Lihat Selengkapnya
@@ -183,6 +631,7 @@
                         </td>
 
                     </tr>
+
 
                     @include(
                         'admin.applications.sections.detail-kandidat',
@@ -199,11 +648,37 @@
                         >
 
                             <p class="font-semibold text-[#17365D]">
-                                Belum ada pendaftar
+                                @if (
+                                    request()->filled('job_posting_id') ||
+                                    request()->filled('formasi') ||
+                                    request()->filled('bidang_studi') ||
+                                    request()->filled('bagian') ||
+                                    request()->filled('pendidikan_terakhir') ||
+                                    request()->filled('kota_kabupaten_asal') ||
+                                    request()->filled('search')
+                                )
+                                    Tidak ada kandidat yang sesuai filter.
+                                @else
+                                    Belum ada pendaftar.
+                                @endif
                             </p>
 
                             <p class="mt-2 text-sm text-slate-500">
-                                Data kandidat yang masuk akan tampil di halaman ini.
+
+                                @if (
+                                    request()->filled('job_posting_id') ||
+                                    request()->filled('formasi') ||
+                                    request()->filled('bidang_studi') ||
+                                    request()->filled('bagian') ||
+                                    request()->filled('pendidikan_terakhir') ||
+                                    request()->filled('kota_kabupaten_asal') ||
+                                    request()->filled('search')
+                                )
+                                    Coba ubah kombinasi filter atau reset filter untuk melihat data lainnya.
+                                @else
+                                    Data kandidat yang masuk akan tampil di halaman ini.
+                                @endif
+
                             </p>
 
                         </td>
@@ -220,6 +695,7 @@
 
 </div>
 
+
 {{-- Pagination --}}
 @if ($applications->hasPages())
 
@@ -229,8 +705,48 @@
 
 @endif
 
+
 {{-- JavaScript --}}
 <script>
+
+    /* Toggle Filter */
+    function toggleApplicationFilter() {
+
+        const panel =
+            document.getElementById(
+                'application-filter-panel'
+            );
+
+        const buttonText =
+            document.getElementById(
+                'filter-toggle-text'
+            );
+
+        if (!panel || !buttonText) {
+            return;
+        }
+
+        const isHidden =
+            panel.classList.contains('hidden');
+
+        if (isHidden) {
+
+            panel.classList.remove('hidden');
+
+            buttonText.textContent =
+                'Tutup Filter';
+
+        } else {
+
+            panel.classList.add('hidden');
+
+            buttonText.textContent =
+                'Filter';
+
+        }
+
+    }
+
 
     /* Toggle Detail */
     function toggleCandidate(id) {
@@ -308,6 +824,7 @@
 
     }
 
+
     /* Print */
     function printCandidate(id) {
 
@@ -338,6 +855,7 @@
         const clone =
             detailContent.cloneNode(true);
 
+
         clone
             .querySelectorAll('button, a')
             .forEach(function (element) {
@@ -345,6 +863,7 @@
                 element.remove();
 
             });
+
 
         const detailFooter =
             clone.querySelector(
@@ -355,8 +874,218 @@
             detailFooter.remove();
         }
 
+
+        clone
+            .querySelectorAll('*')
+            .forEach(function (element) {
+
+                Array
+                    .from(element.childNodes)
+                    .forEach(function (node) {
+
+                        if (
+                            node.nodeType ===
+                            Node.TEXT_NODE
+                        ) {
+
+                            if (
+                                node.textContent
+                                    .trim()
+                                    .includes(
+                                        document
+                                            .querySelector(
+                                                '[data-candidate-button="' +
+                                                id +
+                                                '"]'
+                                            )
+                                            ?.dataset
+                                            .applicationCode
+                                            || '__NO_CODE__'
+                                    )
+                            ) {
+
+                                node.textContent =
+                                    node.textContent.replace(
+                                        document
+                                            .querySelector(
+                                                '[data-candidate-button="' +
+                                                id +
+                                                '"]'
+                                            )
+                                            ?.dataset
+                                            .applicationCode
+                                            || '',
+                                        ''
+                                    );
+
+                            }
+
+                        }
+
+                    });
+
+            });
+
+
+        clone
+            .querySelectorAll(
+                'p, span, div, td, th'
+            )
+            .forEach(function (element) {
+
+                if (
+                    element.textContent
+                        .trim()
+                        .startsWith('Kode Lamaran')
+                ) {
+
+                    const parent =
+                        element.closest(
+                            '.grid > div'
+                        );
+
+                    if (parent) {
+                        parent.remove();
+                    }
+
+                }
+
+            });
+
+
+        const formasi =
+            document
+                .querySelector(
+                    '[data-candidate-button="' +
+                    id +
+                    '"]'
+                )
+                ?.dataset
+                .formasi
+                || '';
+
+        const bidangStudi =
+            document
+                .querySelector(
+                    '[data-candidate-button="' +
+                    id +
+                    '"]'
+                )
+                ?.dataset
+                .bidangStudi
+                || '';
+
+        const bagian =
+            document
+                .querySelector(
+                    '[data-candidate-button="' +
+                    id +
+                    '"]'
+                )
+                ?.dataset
+                .bagian
+                || '';
+
+
+        const applicationSection =
+            clone.querySelector(
+                '.candidate-section'
+            );
+
+        if (applicationSection) {
+
+            const sectionBody =
+                applicationSection.querySelector(
+                    ':scope > div:last-child'
+                );
+
+            if (sectionBody) {
+
+                const existingGrid =
+                    sectionBody.querySelector(
+                        '.grid'
+                    );
+
+                if (existingGrid) {
+
+                    existingGrid
+                        .querySelectorAll(
+                            '[data-print-application-field]'
+                        )
+                        .forEach(function (element) {
+
+                            element.remove();
+
+                        });
+
+
+                    if (
+                        formasi ===
+                        'Guru Bidang Studi'
+                        &&
+                        bidangStudi
+                    ) {
+
+                        const wrapper =
+                            document.createElement(
+                                'div'
+                            );
+
+                        wrapper.dataset
+                            .printApplicationField =
+                            'true';
+
+                        wrapper.innerHTML = `
+                            <p class="text-xs">
+                                Bidang Studi
+                            </p>
+                            <p class="text-sm">
+                                ${escapePrint(bidangStudi)}
+                            </p>
+                        `;
+
+                        existingGrid
+                            .appendChild(wrapper);
+
+                    } else if (
+                        formasi === 'Karyawan'
+                        &&
+                        bagian
+                    ) {
+
+                        const wrapper =
+                            document.createElement(
+                                'div'
+                            );
+
+                        wrapper.dataset
+                            .printApplicationField =
+                            'true';
+
+                        wrapper.innerHTML = `
+                            <p class="text-xs">
+                                Bagian
+                            </p>
+                            <p class="text-sm">
+                                ${escapePrint(bagian)}
+                            </p>
+                        `;
+
+                        existingGrid
+                            .appendChild(wrapper);
+
+                    }
+
+                }
+
+            }
+
+        }
+
+
         const printableContent =
             clone.innerHTML;
+
 
         const printWindow =
             window.open(
@@ -364,6 +1093,7 @@
                 '_blank',
                 'width=1000,height=900'
             );
+
 
         if (!printWindow) {
 
@@ -375,7 +1105,9 @@
 
         }
 
+
         printWindow.document.open();
+
 
         printWindow.document.write(`
 
@@ -707,10 +1439,13 @@
 
         `);
 
+
         printWindow.document.close();
+
 
         const images =
             printWindow.document.images;
+
 
         if (!images.length) {
 
@@ -725,11 +1460,14 @@
 
         }
 
+
         let loadedImages = 0;
+
 
         function imageLoaded() {
 
             loadedImages++;
+
 
             if (
                 loadedImages >=
@@ -746,6 +1484,7 @@
             }
 
         }
+
 
         Array
             .from(images)
@@ -769,6 +1508,7 @@
 
     }
 
+
     /* Escape HTML */
     function escapePrint(value) {
 
@@ -782,6 +1522,7 @@
     }
 
 </script>
+
 
 {{-- Responsive CSS --}}
 <style>

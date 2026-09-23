@@ -10,6 +10,7 @@ use Illuminate\View\View;
 
 class JobPostingController extends Controller
 {
+    /* Formasi */
     private function formasiOptions(): array
     {
         return [
@@ -17,9 +18,11 @@ class JobPostingController extends Controller
             'Pembina Asrama (Musyrif)',
             'Tenaga Kesehatan',
             'Karyawan',
+            'Sekuriti',
         ];
     }
 
+    /* Bidang Studi */
     private function bidangStudiOptions(): array
     {
         return [
@@ -59,26 +62,83 @@ class JobPostingController extends Controller
         ];
     }
 
-    private function deskripsiFormasi(): array
+    /* Bagian Karyawan */
+    private function bagianKaryawanOptions(): array
     {
         return [
-            'Guru Bidang Studi' =>
-                'Menjadi bagian dari tim pendidik ICBS dalam melaksanakan pembelajaran sesuai bidang studi, membimbing santri, serta mendukung tercapainya tujuan pendidikan ICBS.',
-
-            'Pembina Asrama (Musyrif)' =>
-                'Mendampingi dan membina santri dalam kehidupan sehari-hari di asrama, membangun kedisiplinan, memberikan keteladanan, serta mendukung pembentukan karakter Islami.',
-
-            'Tenaga Kesehatan' =>
-                'Memberikan pelayanan kesehatan kepada santri dan pegawai, melakukan pemantauan kondisi kesehatan, serta mendukung pelaksanaan layanan kesehatan di lingkungan ICBS.',
-
-            'Karyawan' =>
-                'Mendukung pelaksanaan operasional ICBS sesuai bidang tugas yang diberikan serta membantu memastikan kegiatan dan pelayanan berjalan dengan baik.',
+            'Keuangan',
+            'Bendahara BOS',
+            'Tata Usaha Sekolah',
+            'Pustakawan',
+            'Staf Administrasi',
         ];
+    }
+
+    /* Deskripsi Pekerjaan */
+    private function deskripsiPekerjaan(): array
+    {
+        return [
+            'formasi' => [
+                'Pembina Asrama (Musyrif)' =>
+                    'Mendampingi dan membina santri dalam kehidupan sehari-hari di asrama, membangun kedisiplinan dan kemandirian, memberikan keteladanan, serta mendukung pembentukan karakter Islami santri.',
+
+                'Tenaga Kesehatan' =>
+                    'Memberikan pelayanan kesehatan kepada santri dan pegawai, melakukan pemeriksaan dan pemantauan kondisi kesehatan, menangani keluhan kesehatan awal, serta mendukung pelaksanaan layanan kesehatan di lingkungan ICBS.',
+
+                'Sekuriti' =>
+                    'Menjaga keamanan dan ketertiban lingkungan ICBS, melakukan pengawasan terhadap area dan aktivitas di lingkungan kerja, serta memastikan keamanan santri, pegawai, fasilitas, dan kegiatan berlangsung dengan tertib.',
+            ],
+
+            'guru' => [
+                'default' =>
+                    'Melaksanakan pembelajaran {bidang_studi} sesuai kurikulum ICBS, membimbing dan mengevaluasi perkembangan belajar santri, serta mendukung pembentukan karakter Islami dan pencapaian akademik santri.',
+            ],
+
+            'karyawan' => [
+                'Keuangan' =>
+                    'Mengelola administrasi dan pencatatan keuangan sesuai prosedur, membantu proses transaksi dan pelaporan, serta memastikan administrasi keuangan tersusun dengan tertib dan akurat.',
+
+                'Bendahara BOS' =>
+                    'Mengelola administrasi dana BOS, melakukan pencatatan dan pelaporan penggunaan dana, serta memastikan pengelolaan administrasi BOS berjalan sesuai ketentuan yang berlaku.',
+
+                'Tata Usaha Sekolah' =>
+                    'Mengelola administrasi sekolah, dokumen, surat-menyurat, dan pelayanan administrasi untuk mendukung kelancaran operasional sekolah.',
+
+                'Pustakawan' =>
+                    'Mengelola koleksi dan administrasi perpustakaan, melayani kebutuhan informasi santri dan pegawai, serta menciptakan layanan perpustakaan yang tertib dan mendukung kegiatan pembelajaran.',
+
+                'Staf Administrasi' =>
+                    'Melaksanakan pekerjaan administrasi sesuai kebutuhan unit kerja, mengelola dokumen dan data, serta mendukung kelancaran operasional dan pelayanan administrasi ICBS.',
+            ],
+        ];
+    }
+
+    /* Data Deskripsi */
+    private function deskripsiFormasi(): array
+    {
+        $deskripsi = $this->deskripsiPekerjaan();
+
+        $hasil = $deskripsi['formasi'];
+
+        foreach ($this->bidangStudiOptions() as $bidangStudi) {
+            $hasil['Guru Bidang Studi|' . $bidangStudi] = str_replace(
+                '{bidang_studi}',
+                $bidangStudi,
+                $deskripsi['guru']['default']
+            );
+        }
+
+        foreach ($deskripsi['karyawan'] as $bagian => $text) {
+            $hasil['Karyawan|' . $bagian] = $text;
+        }
+
+        return $hasil;
     }
 
     public function index(): View
     {
-        $jobPostings = JobPosting::latest()
+        $jobPostings = JobPosting::withCount('applications')
+            ->latest()
             ->paginate(10);
 
         return view(
@@ -91,6 +151,7 @@ class JobPostingController extends Controller
     {
         $formasiOptions = $this->formasiOptions();
         $bidangStudiOptions = $this->bidangStudiOptions();
+        $bagianKaryawanOptions = $this->bagianKaryawanOptions();
         $deskripsiFormasi = $this->deskripsiFormasi();
 
         return view(
@@ -98,6 +159,7 @@ class JobPostingController extends Controller
             compact(
                 'formasiOptions',
                 'bidangStudiOptions',
+                'bagianKaryawanOptions',
                 'deskripsiFormasi'
             )
         );
@@ -109,19 +171,29 @@ class JobPostingController extends Controller
             'formasi' => [
                 'required',
                 'string',
-                'in:Guru Bidang Studi,Pembina Asrama (Musyrif),Tenaga Kesehatan,Karyawan',
+                'in:Guru Bidang Studi,Pembina Asrama (Musyrif),Tenaga Kesehatan,Karyawan,Sekuriti',
             ],
 
-            'bidang_studi' => [
+            'bagian' => [
                 'nullable',
                 'string',
-                'in:Aqidah,Bahasa Arab,Bahasa Jepang,Bahasa Indonesia,Bahasa Inggris,Budaya Alam Minangkabau,Bimbingan Konseling,Biologi,Ekonomi,Fiqh,Fisika,Geografi,Hadist,Informatika,IPA,IPS,Kimia,Matematika,Muhadatsah,Nahwu,PAI,Pendidikan Kewarganegaraan,Penjaskes,Sejarah,Seni Budaya,Shorof,Sosiologi,Tafsir,Tahfidz,Tarikh,Ulum Hadist,Ulum Tafsir,Ushul Fiqih',
-                'required_if:formasi,Guru Bidang Studi',
+                'max:255',
             ],
 
             'deskripsi' => [
                 'required',
                 'string',
+            ],
+
+            'opened_at' => [
+                'required',
+                'date',
+            ],
+
+            'closed_at' => [
+                'required',
+                'date',
+                'after_or_equal:opened_at',
             ],
 
             'is_active' => [
@@ -130,8 +202,38 @@ class JobPostingController extends Controller
             ],
         ]);
 
-        if ($validated['formasi'] !== 'Guru Bidang Studi') {
-            $validated['bidang_studi'] = null;
+        if ($validated['formasi'] === 'Guru Bidang Studi') {
+            $request->validate([
+                'bagian' => [
+                    'required',
+                    'string',
+                    'in:Aqidah,Bahasa Arab,Bahasa Jepang,Bahasa Indonesia,Bahasa Inggris,Budaya Alam Minangkabau,Bimbingan Konseling,Biologi,Ekonomi,Fiqh,Fisika,Geografi,Hadist,Informatika,IPA,IPS,Kimia,Matematika,Muhadatsah,Nahwu,PAI,Pendidikan Kewarganegaraan,Penjaskes,Sejarah,Seni Budaya,Shorof,Sosiologi,Tafsir,Tahfidz,Tarikh,Ulum Hadist,Ulum Tafsir,Ushul Fiqih',
+                ],
+            ]);
+        }
+
+        if ($validated['formasi'] === 'Karyawan') {
+            $request->validate([
+                'bagian' => [
+                    'required',
+                    'string',
+                    'in:Keuangan,Bendahara BOS,Tata Usaha Sekolah,Pustakawan,Staf Administrasi',
+                ],
+            ]);
+        }
+
+        if (
+            in_array(
+                $validated['formasi'],
+                [
+                    'Pembina Asrama (Musyrif)',
+                    'Tenaga Kesehatan',
+                    'Sekuriti',
+                ],
+                true
+            )
+        ) {
+            $validated['bagian'] = null;
         }
 
         JobPosting::create($validated);
@@ -150,6 +252,7 @@ class JobPostingController extends Controller
 
         $formasiOptions = $this->formasiOptions();
         $bidangStudiOptions = $this->bidangStudiOptions();
+        $bagianKaryawanOptions = $this->bagianKaryawanOptions();
         $deskripsiFormasi = $this->deskripsiFormasi();
 
         return view(
@@ -158,6 +261,7 @@ class JobPostingController extends Controller
                 'jobPosting',
                 'formasiOptions',
                 'bidangStudiOptions',
+                'bagianKaryawanOptions',
                 'deskripsiFormasi'
             )
         );
@@ -171,19 +275,29 @@ class JobPostingController extends Controller
             'formasi' => [
                 'required',
                 'string',
-                'in:Guru Bidang Studi,Pembina Asrama (Musyrif),Tenaga Kesehatan,Karyawan',
+                'in:Guru Bidang Studi,Pembina Asrama (Musyrif),Tenaga Kesehatan,Karyawan,Sekuriti',
             ],
 
-            'bidang_studi' => [
+            'bagian' => [
                 'nullable',
                 'string',
-                'in:Aqidah,Bahasa Arab,Bahasa Jepang,Bahasa Indonesia,Bahasa Inggris,Budaya Alam Minangkabau,Bimbingan Konseling,Biologi,Ekonomi,Fiqh,Fisika,Geografi,Hadist,Informatika,IPA,IPS,Kimia,Matematika,Muhadatsah,Nahwu,PAI,Pendidikan Kewarganegaraan,Penjaskes,Sejarah,Seni Budaya,Shorof,Sosiologi,Tafsir,Tahfidz,Tarikh,Ulum Hadist,Ulum Tafsir,Ushul Fiqih',
-                'required_if:formasi,Guru Bidang Studi',
+                'max:255',
             ],
 
             'deskripsi' => [
                 'required',
                 'string',
+            ],
+
+            'opened_at' => [
+                'required',
+                'date',
+            ],
+
+            'closed_at' => [
+                'required',
+                'date',
+                'after_or_equal:opened_at',
             ],
 
             'is_active' => [
@@ -192,8 +306,38 @@ class JobPostingController extends Controller
             ],
         ]);
 
-        if ($validated['formasi'] !== 'Guru Bidang Studi') {
-            $validated['bidang_studi'] = null;
+        if ($validated['formasi'] === 'Guru Bidang Studi') {
+            $request->validate([
+                'bagian' => [
+                    'required',
+                    'string',
+                    'in:Aqidah,Bahasa Arab,Bahasa Jepang,Bahasa Indonesia,Bahasa Inggris,Budaya Alam Minangkabau,Bimbingan Konseling,Biologi,Ekonomi,Fiqh,Fisika,Geografi,Hadist,Informatika,IPA,IPS,Kimia,Matematika,Muhadatsah,Nahwu,PAI,Pendidikan Kewarganegaraan,Penjaskes,Sejarah,Seni Budaya,Shorof,Sosiologi,Tafsir,Tahfidz,Tarikh,Ulum Hadist,Ulum Tafsir,Ushul Fiqih',
+                ],
+            ]);
+        }
+
+        if ($validated['formasi'] === 'Karyawan') {
+            $request->validate([
+                'bagian' => [
+                    'required',
+                    'string',
+                    'in:Keuangan,Bendahara BOS,Tata Usaha Sekolah,Pustakawan,Staf Administrasi',
+                ],
+            ]);
+        }
+
+        if (
+            in_array(
+                $validated['formasi'],
+                [
+                    'Pembina Asrama (Musyrif)',
+                    'Tenaga Kesehatan',
+                    'Sekuriti',
+                ],
+                true
+            )
+        ) {
+            $validated['bagian'] = null;
         }
 
         $lowongan->update($validated);

@@ -27,10 +27,11 @@
         onclick="closeSidebar()"
     ></div>
 
+
     {{-- Sidebar --}}
     <aside
         id="sidebar"
-        class="fixed inset-y-0 left-0 z-50 w-64 -translate-x-full border-r border-slate-200 bg-[#021732] transition-transform duration-300 ease-in-out lg:translate-x-0"
+        class="fixed inset-y-0 left-0 z-50 w-64 -translate-x-full border-r border-slate-200 bg-[#021732] transition-transform duration-300 ease-in-out"
     >
 
         <div class="flex h-full flex-col">
@@ -53,13 +54,14 @@
                 <button
                     type="button"
                     onclick="closeSidebar()"
-                    class="flex h-9 w-9 items-center justify-center rounded-lg text-xl text-white/60 transition hover:bg-white/10 hover:text-white lg:hidden"
+                    class="flex h-9 w-9 items-center justify-center rounded-lg text-xl text-white/60 transition hover:bg-white/10 hover:text-white"
                     aria-label="Tutup sidebar"
                 >
                     ×
                 </button>
 
             </div>
+
 
             {{-- Navigation --}}
             <nav class="flex-1 px-4 py-6">
@@ -79,6 +81,7 @@
                         Dashboard
                     </a>
 
+
                     <a
                         href="{{ route('admin.applications.index') }}"
                         onclick="closeSidebarOnMobile()"
@@ -87,6 +90,7 @@
                     >
                         Pendaftar
                     </a>
+
 
                     <a
                         href="{{ route('lowongan.index') }}"
@@ -97,17 +101,10 @@
                         Lowongan
                     </a>
 
-                    <a
-                        href="#"
-                        onclick="closeSidebarOnMobile()"
-                        class="flex items-center rounded-xl px-3 py-2.5 text-sm font-medium text-white/60 transition hover:bg-white/5 hover:text-white"
-                    >
-                        Profil & Budaya Kerja
-                    </a>
-
                 </div>
 
             </nav>
+
 
             {{-- User --}}
             <div class="border-t border-white/10 p-4">
@@ -123,6 +120,7 @@
                     </p>
 
                 </div>
+
 
                 <form
                     method="POST"
@@ -146,10 +144,11 @@
 
     </aside>
 
+
     {{-- Main Area --}}
     <div
         id="main-area"
-        class="min-h-screen transition-all duration-300 ease-in-out lg:pl-64"
+        class="min-h-screen transition-all duration-300 ease-in-out"
     >
 
         {{-- Topbar --}}
@@ -165,6 +164,7 @@
                         onclick="toggleSidebar()"
                         class="flex h-10 w-10 shrink-0 flex-col items-center justify-center gap-[5px] rounded-xl border border-slate-200 bg-white transition hover:bg-slate-50"
                         aria-label="Buka menu"
+                        aria-expanded="false"
                     >
 
                         <span class="block h-[2px] w-5 rounded-full bg-[#17365D]"></span>
@@ -174,6 +174,7 @@
                         <span class="block h-[2px] w-5 rounded-full bg-[#17365D]"></span>
 
                     </button>
+
 
                     {{-- Heading --}}
                     <div class="min-w-0">
@@ -189,6 +190,7 @@
                     </div>
 
                 </div>
+
 
                 {{-- User --}}
                 <div class="hidden shrink-0 text-right sm:block">
@@ -207,6 +209,7 @@
 
         </header>
 
+
         {{-- Content --}}
         <main class="px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
 
@@ -216,11 +219,14 @@
 
     </div>
 
+
     {{-- Sidebar Script --}}
     <script>
 
-        let desktopSidebarHidden = false;
+        let desktopSidebarOpen = false;
 
+
+        /* Toggle Sidebar */
         function toggleSidebar() {
 
             const sidebar =
@@ -232,41 +238,58 @@
             const mainArea =
                 document.getElementById('main-area');
 
+            const button =
+                document.querySelector(
+                    '[aria-label="Buka menu"]'
+                );
+
             const isDesktop =
                 window.innerWidth >= 1024;
 
+
             if (isDesktop) {
 
-                desktopSidebarHidden =
-                    !desktopSidebarHidden;
+                desktopSidebarOpen =
+                    !desktopSidebarOpen;
 
-                if (desktopSidebarHidden) {
 
-                    sidebar.classList.add(
-                        'lg:-translate-x-full'
-                    );
+                if (desktopSidebarOpen) {
 
                     sidebar.classList.remove(
-                        'lg:translate-x-0'
+                        '-translate-x-full'
+                    );
+
+                    mainArea.classList.add(
+                        'lg:pl-64'
+                    );
+
+                    if (button) {
+
+                        button.setAttribute(
+                            'aria-expanded',
+                            'true'
+                        );
+
+                    }
+
+                } else {
+
+                    sidebar.classList.add(
+                        '-translate-x-full'
                     );
 
                     mainArea.classList.remove(
                         'lg:pl-64'
                     );
 
-                } else {
+                    if (button) {
 
-                    sidebar.classList.remove(
-                        'lg:-translate-x-full'
-                    );
+                        button.setAttribute(
+                            'aria-expanded',
+                            'false'
+                        );
 
-                    sidebar.classList.add(
-                        'lg:translate-x-0'
-                    );
-
-                    mainArea.classList.add(
-                        'lg:pl-64'
-                    );
+                    }
 
                 }
 
@@ -274,10 +297,12 @@
 
             }
 
+
             const isOpen =
                 !sidebar.classList.contains(
                     '-translate-x-full'
                 );
+
 
             if (isOpen) {
 
@@ -297,10 +322,21 @@
                     'overflow-hidden'
                 );
 
+                if (button) {
+
+                    button.setAttribute(
+                        'aria-expanded',
+                        'true'
+                    );
+
+                }
+
             }
 
         }
 
+
+        /* Close Sidebar */
         function closeSidebar() {
 
             const sidebar =
@@ -309,12 +345,21 @@
             const overlay =
                 document.getElementById('sidebar-overlay');
 
-            if (window.innerWidth >= 1024) {
-                return;
-            }
+            const mainArea =
+                document.getElementById('main-area');
+
+            const button =
+                document.querySelector(
+                    '[aria-label="Buka menu"]'
+                );
+
 
             sidebar.classList.add(
                 '-translate-x-full'
+            );
+
+            mainArea.classList.remove(
+                'lg:pl-64'
             );
 
             overlay.classList.add(
@@ -325,16 +370,39 @@
                 'overflow-hidden'
             );
 
-        }
 
-        function closeSidebarOnMobile() {
+            if (button) {
 
-            if (window.innerWidth < 1024) {
-                closeSidebar();
+                button.setAttribute(
+                    'aria-expanded',
+                    'false'
+                );
+
+            }
+
+
+            if (window.innerWidth >= 1024) {
+
+                desktopSidebarOpen = false;
+
             }
 
         }
 
+
+        /* Close Sidebar On Mobile */
+        function closeSidebarOnMobile() {
+
+            if (window.innerWidth < 1024) {
+
+                closeSidebar();
+
+            }
+
+        }
+
+
+        /* Responsive Sidebar */
         window.addEventListener(
             'resize',
             function () {
@@ -348,6 +416,12 @@
                 const mainArea =
                     document.getElementById('main-area');
 
+                const button =
+                    document.querySelector(
+                        '[aria-label="Buka menu"]'
+                    );
+
+
                 if (window.innerWidth >= 1024) {
 
                     overlay.classList.add(
@@ -358,34 +432,44 @@
                         'overflow-hidden'
                     );
 
-                    if (desktopSidebarHidden) {
 
-                        sidebar.classList.add(
-                            'lg:-translate-x-full'
-                        );
+                    if (desktopSidebarOpen) {
 
                         sidebar.classList.remove(
-                            'lg:translate-x-0'
+                            '-translate-x-full'
+                        );
+
+                        mainArea.classList.add(
+                            'lg:pl-64'
+                        );
+
+                        if (button) {
+
+                            button.setAttribute(
+                                'aria-expanded',
+                                'true'
+                            );
+
+                        }
+
+                    } else {
+
+                        sidebar.classList.add(
+                            '-translate-x-full'
                         );
 
                         mainArea.classList.remove(
                             'lg:pl-64'
                         );
 
-                    } else {
+                        if (button) {
 
-                        sidebar.classList.remove(
-                            '-translate-x-full',
-                            'lg:-translate-x-full'
-                        );
+                            button.setAttribute(
+                                'aria-expanded',
+                                'false'
+                            );
 
-                        sidebar.classList.add(
-                            'lg:translate-x-0'
-                        );
-
-                        mainArea.classList.add(
-                            'lg:pl-64'
-                        );
+                        }
 
                     }
 
@@ -395,6 +479,10 @@
                         '-translate-x-full'
                     );
 
+                    mainArea.classList.remove(
+                        'lg:pl-64'
+                    );
+
                     overlay.classList.add(
                         'hidden'
                     );
@@ -402,6 +490,15 @@
                     document.body.classList.remove(
                         'overflow-hidden'
                     );
+
+                    if (button) {
+
+                        button.setAttribute(
+                            'aria-expanded',
+                            'false'
+                        );
+
+                    }
 
                 }
 
