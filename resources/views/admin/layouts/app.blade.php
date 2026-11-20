@@ -3,6 +3,9 @@
 
 <head>
 
+    <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
+    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}">
+
     <meta charset="UTF-8">
 
     <meta

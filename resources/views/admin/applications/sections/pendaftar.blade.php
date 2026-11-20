@@ -29,8 +29,6 @@
         'status_perkawinan' => 'Status Perkawinan',
         'aktivitas_pendidikan' => 'Aktivitas Pendidikan',
         'rekrutmen_instansi_lain' => 'Rekrutmen di Instansi Lain',
-        'komitmen_masa_tugas' => 'Masa Tugas',
-        'komitmen_tidak_mengikuti_seleksi_lain' => 'Tidak Mengikuti Seleksi Lain',
         'kesediaan_pembina_asrama' => 'Kesediaan Menjadi Pembina Asrama',
         'kepemilikan_kendaraan' => 'Kepemilikan Kendaraan',
     ];
@@ -106,18 +104,6 @@
 
     </div>
 
-    {{-- Tombol Terapkan Filter Atas --}}
-    <div class="flex justify-end border-b border-slate-100 bg-slate-50 px-5 py-3 sm:px-6">
-
-        <button
-            type="submit"
-            class="inline-flex items-center justify-center gap-2 rounded-xl bg-[#17365D] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#102A48]"
-        >
-            Terapkan Filter
-        </button>
-
-    </div>
-
     {{-- Filter Panel --}}
     <div
         id="application-filter-panel"
@@ -129,6 +115,25 @@
             action="{{ route('admin.applications.index') }}"
         >
 
+                {{-- Tombol Aksi Filter Atas --}}
+            <div class="flex justify-end gap-2 border-b border-slate-100 bg-slate-50 px-5 py-3 sm:px-6">
+
+                <a
+                    href="{{ route('admin.applications.index') }}"
+                    class="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-100"
+                >
+                    Reset
+                </a>
+
+                <button
+                    type="submit"
+                    class="inline-flex items-center justify-center gap-2 rounded-xl bg-[#17365D] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#102A48]"
+                >
+                    Terapkan Filter
+                </button>
+
+            </div>
+            
             <div class="border-b border-slate-100 px-5 py-4 sm:px-6">
 
                 <div class="flex items-center justify-between gap-4">
@@ -161,6 +166,29 @@
 
             <div class="space-y-6 px-5 py-5">
 
+                {{-- Pencarian --}}
+                <div class="max-w-xl">
+
+                    <label
+                        for="filter-search"
+                        class="mb-2 block text-xs font-semibold text-slate-600"
+                    >
+                        Pencarian Nama / Institusi Pendidikan
+                    </label>
+
+                    <input
+                        type="text"
+                        id="filter-search"
+                        name="search"
+                        value="{{ request('search') }}"
+                        placeholder="Cari nama kandidat atau institusi pendidikan..."
+                        class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-600 outline-none transition placeholder:text-slate-400 focus:border-[#17365D] focus:ring-2 focus:ring-[#17365D]/10"
+                    >
+
+                </div>
+
+                <div class="border-t border-slate-100"></div>
+
                 {{-- Periode Pendaftaran --}}
                 <div>
 
@@ -168,8 +196,9 @@
                         Periode Pendaftaran
                     </p>
 
-                    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:items-start">
 
+                        {{-- Periode Cepat --}}
                         <div>
                             <label
                                 for="filter-periode"
@@ -183,187 +212,104 @@
                                 name="periode"
                                 class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-600 outline-none transition focus:border-[#17365D] focus:ring-2 focus:ring-[#17365D]/10"
                             >
-
                                 <option value="" @selected(!request('periode') && !request('tanggal_mulai') && !request('tanggal_akhir'))>
                                     Semua Periode
                                 </option>
-
                                 <option value="30_hari" @selected(request('periode') === '30_hari' && !request('tanggal_mulai') && !request('tanggal_akhir'))>
                                     30 Hari Terakhir
                                 </option>
-
                                 <option value="3_bulan" @selected(request('periode') === '3_bulan' && !request('tanggal_mulai') && !request('tanggal_akhir'))>
                                     3 Bulan Terakhir
                                 </option>
-
                                 <option value="6_bulan" @selected(request('periode') === '6_bulan' && !request('tanggal_mulai') && !request('tanggal_akhir'))>
                                     6 Bulan Terakhir
                                 </option>
-
                                 <option value="1_tahun" @selected(request('periode') === '1_tahun' && !request('tanggal_mulai') && !request('tanggal_akhir'))>
                                     1 Tahun Terakhir
                                 </option>
-
                                 <option value="custom" @selected(request('periode') === 'custom' || request('tanggal_mulai') || request('tanggal_akhir'))>
                                     Custom
                                 </option>
-
                             </select>
                         </div>
 
+                        {{-- Tanggal Mulai: tetap di samping Periode Cepat --}}
                         <div
                             id="custom-date-start-wrapper"
                             class="{{ request('periode') === 'custom' || request('tanggal_mulai') || request('tanggal_akhir') ? '' : 'hidden' }}"
                         >
-
                             <label
                                 for="filter-tanggal-mulai"
                                 class="mb-2 block text-xs font-semibold text-slate-600"
                             >
                                 Tanggal Mulai
                             </label>
-
                             <input
                                 type="date"
                                 id="filter-tanggal-mulai"
                                 name="tanggal_mulai"
                                 value="{{ request('tanggal_mulai') }}"
+                                {{ request('periode') === 'custom' || request('tanggal_mulai') || request('tanggal_akhir') ? '' : 'disabled' }}
                                 class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-600 outline-none transition focus:border-[#17365D] focus:ring-2 focus:ring-[#17365D]/10"
                             >
-
                         </div>
 
+                        {{-- Tanggal Akhir: tetap di samping Tanggal Mulai --}}
                         <div
                             id="custom-date-end-wrapper"
                             class="{{ request('periode') === 'custom' || request('tanggal_mulai') || request('tanggal_akhir') ? '' : 'hidden' }}"
                         >
-
                             <label
                                 for="filter-tanggal-akhir"
                                 class="mb-2 block text-xs font-semibold text-slate-600"
                             >
                                 Tanggal Akhir
                             </label>
-
                             <input
                                 type="date"
                                 id="filter-tanggal-akhir"
                                 name="tanggal_akhir"
                                 value="{{ request('tanggal_akhir') }}"
+                                {{ request('periode') === 'custom' || request('tanggal_mulai') || request('tanggal_akhir') ? '' : 'disabled' }}
                                 class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-600 outline-none transition focus:border-[#17365D] focus:ring-2 focus:ring-[#17365D]/10"
                             >
-
                         </div>
 
-                    </div>
-
-                    <p class="mt-2 text-[11px] text-slate-400">
-                        Pilih periode cepat atau gunakan tanggal custom untuk menentukan rentang pendaftaran.
-                    </p>
-
-                </div>
-
-
-                        <div>
-
+                        {{-- Lowongan sedikit diturunkan agar sejajar dengan kontrol periode --}}
+                        <div class="lg:pt-0">
                             <label
-                                for="filter-tanggal-mulai"
+                                for="filter-job-posting"
                                 class="mb-2 block text-xs font-semibold text-slate-600"
                             >
-                                Tanggal Mulai
+                                Lowongan / Periode Rekrutmen
                             </label>
 
-                            <input
-                                type="date"
-                                id="filter-tanggal-mulai"
-                                name="tanggal_mulai"
-                                value="{{ request('tanggal_mulai') }}"
+                            <select
+                                id="filter-job-posting"
+                                name="job_posting_id"
                                 class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-600 outline-none transition focus:border-[#17365D] focus:ring-2 focus:ring-[#17365D]/10"
                             >
-
-                        </div>
-
-
-                        <div>
-
-                            <label
-                                for="filter-tanggal-akhir"
-                                class="mb-2 block text-xs font-semibold text-slate-600"
-                            >
-                                Tanggal Akhir
-                            </label>
-
-                            <input
-                                type="date"
-                                id="filter-tanggal-akhir"
-                                name="tanggal_akhir"
-                                value="{{ request('tanggal_akhir') }}"
-                                class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-600 outline-none transition focus:border-[#17365D] focus:ring-2 focus:ring-[#17365D]/10"
-                            >
-
+                                <option value="">Semua Lowongan</option>
+                                @foreach ($jobPostings as $jobPosting)
+                                    <option
+                                        value="{{ $jobPosting->id }}"
+                                        @selected(request('job_posting_id') == $jobPosting->id)
+                                    >
+                                        {{ $jobPosting->formasi }}
+                                        @if ($jobPosting->bagian)
+                                            — {{ $jobPosting->bagian }}
+                                        @elseif ($jobPosting->bidang_studi)
+                                            — {{ $jobPosting->bidang_studi }}
+                                        @endif
+                                    </option>
+                                @endforeach
+                            </select>
                         </div>
 
                     </div>
-
-                    <p class="mt-2 text-[11px] text-slate-400">
-                        ****Jika tanggal mulai atau tanggal akhir diisi, rentang tanggal akan digunakan sebagai prioritas dibanding periode cepat.
-                    </p>
-
                 </div>
 
-
                 <div class="border-t border-slate-100"></div>
-
-
-                {{-- Lowongan --}}
-                <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-
-                    <div>
-
-                        <label
-                            for="filter-job-posting"
-                            class="mb-2 block text-xs font-semibold text-slate-600"
-                        >
-                            Lowongan / Periode Rekrutmen
-                        </label>
-
-                        <select
-                            id="filter-job-posting"
-                            name="job_posting_id"
-                            class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-600 outline-none transition focus:border-[#17365D] focus:ring-2 focus:ring-[#17365D]/10"
-                        >
-
-                            <option value="">
-                                Semua Lowongan
-                            </option>
-
-                            @foreach ($jobPostings as $jobPosting)
-
-                                <option
-                                    value="{{ $jobPosting->id }}"
-                                    @selected(request('job_posting_id') == $jobPosting->id)
-                                >
-                                    {{ $jobPosting->formasi }}
-
-                                    @if ($jobPosting->bagian)
-                                        — {{ $jobPosting->bagian }}
-                                    @elseif ($jobPosting->bidang_studi)
-                                        — {{ $jobPosting->bidang_studi }}
-                                    @endif
-
-                                </option>
-
-                            @endforeach
-
-                        </select>
-
-                    </div>
-
-                </div>
-
-
-                <div class="border-t border-slate-100"></div>
-
 
                 {{-- Filter Data Formulir --}}
                 <div>
@@ -423,26 +369,7 @@
                 <div class="border-t border-slate-100"></div>
 
 
-                {{-- Pencarian --}}
-                <div class="max-w-xl">
 
-                    <label
-                        for="filter-search"
-                        class="mb-2 block text-xs font-semibold text-slate-600"
-                    >
-                        Pencarian Nama / Institusi Pendidikan
-                    </label>
-
-                    <input
-                        type="text"
-                        id="filter-search"
-                        name="search"
-                        value="{{ request('search') }}"
-                        placeholder="Cari nama kandidat atau institusi pendidikan..."
-                        class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-600 outline-none transition placeholder:text-slate-400 focus:border-[#17365D] focus:ring-2 focus:ring-[#17365D]/10"
-                    >
-
-                </div>
 
             </div>
 
@@ -820,7 +747,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const wrapperMulai = document.getElementById('custom-date-start-wrapper');
     const wrapperAkhir = document.getElementById('custom-date-end-wrapper');
 
-    if (!periode || !tanggalMulai || !tanggalAkhir) return;
+    if (!periode || !tanggalMulai || !tanggalAkhir || !wrapperMulai || !wrapperAkhir) return;
 
     function tampilkanTanggalCustom(show) {
         wrapperMulai.classList.toggle('hidden', !show);
@@ -1189,6 +1116,33 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
 
+        // Buang field yang kosong atau hanya berisi tanda "-" agar
+        // bagian berikutnya otomatis naik dan tidak menyisakan ruang kosong.
+        clone.querySelectorAll('.candidate-section').forEach(function (section) {
+
+            const content = section.querySelector(':scope > div:last-child');
+            if (!content) return;
+
+            content.querySelectorAll('.grid > div, .space-y-5 > div').forEach(function (field) {
+                // Foto tidak termasuk field teks.
+                if (field.querySelector('img')) return;
+
+                const value = field.querySelector(':scope > .text-sm');
+                if (!value) return;
+
+                const text = value.textContent.replace(/\s+/g, ' ').trim();
+                if (!text || text === '-') field.remove();
+            });
+
+            const remainingValues = content.querySelectorAll('.text-sm');
+            const hasPhoto = !!content.querySelector('img');
+            const hasStatement = section.querySelector('h4')?.textContent.trim() === 'Pernyataan Kandidat';
+
+            if (remainingValues.length === 0 && !hasPhoto && !hasStatement) {
+                section.remove();
+            }
+        });
+
         const printableContent =
             clone.innerHTML;
 
@@ -1238,7 +1192,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
                     @page {
                         size: A4;
-                        margin: 6mm;
+                        margin: 9mm 10mm;
                     }
 
                     * {
@@ -1264,6 +1218,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
                     .print-document {
                         width: 100%;
+                        max-width: 190mm;
+                        margin: 0 auto;
                     }
 
                     .print-header {
@@ -1313,7 +1269,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
                     .candidate-section {
                         width: 100%;
-                        margin-bottom: 2px;
+                        margin: 0 0 2px 0;
                         overflow: hidden;
                         border: 1px solid #CBD5E1;
                         border-radius: 3px;
@@ -1336,7 +1292,19 @@ document.addEventListener('DOMContentLoaded', function () {
                     }
 
                     .candidate-section > div:last-child {
-                        padding: 3px 5px;
+                        padding: 3px 6px;
+                    }
+
+                    .candidate-section,
+                    .candidate-section > div,
+                    .candidate-section .grid > div,
+                    .candidate-section .space-y-5 > div {
+                        min-height: 0 !important;
+                        height: auto !important;
+                    }
+
+                    .candidate-section .space-y-5 > :not([hidden]) ~ :not([hidden]) {
+                        margin-top: 2px !important;
                     }
 
                     .candidate-section p {
