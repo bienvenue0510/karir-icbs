@@ -39,4 +39,10 @@ return [
         'url' => env('GOOGLE_APPS_SCRIPT_URL'),
         'token' => env('GOOGLE_APPS_SCRIPT_TOKEN'),
     ],
+
+    'employee_sync' => [
+    'token' => env('EMPLOYEE_SYNC_TOKEN'),
+    ],
+
+    
 ];

@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\ApplicationController as AdminApplicationController;
 use App\Http\Controllers\ApplicationController;
 use App\Http\Controllers\Admin\JobPostingController;
+use App\Http\Controllers\AssessmentController;
 use App\Models\Application;
 use App\Models\JobPosting;
 use Illuminate\Support\Facades\Route;
@@ -49,7 +50,14 @@ Route::get('/lamar', [ApplicationController::class, 'create'])
 Route::post('/lamar', [ApplicationController::class, 'store'])
     ->name('applications.store');
 
+/* Asesmen Pegawai */
 
+Route::get('/asesment-1', [AssessmentController::class, 'create'])
+    ->name('assessments.first.create');
+
+Route::post('/asesment-1', [AssessmentController::class, 'store'])
+    ->name('assessments.first.store');
+    
 /* Admin Authentication */
 
 Route::get('/admin/login', [AuthController::class, 'showLogin'])
