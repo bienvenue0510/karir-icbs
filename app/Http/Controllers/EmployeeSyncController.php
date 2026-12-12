@@ -5,217 +5,187 @@ namespace App\Http\Controllers;
 use App\Models\Employee;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
 
 class EmployeeSyncController extends Controller
 {
     public function sync(Request $request)
     {
-        /*
-        |--------------------------------------------------------------------------
-        | 1. Autentikasi Bearer Token
-        |--------------------------------------------------------------------------
-        */
+        // Autentikasi Bearer Token
+        $token = config('services.employee_sync.token');
+        $authorization = $request->bearerToken();
 
-        $expectedToken = (string) config('services.employee_sync.token');
-        $providedToken = (string) $request->bearerToken();
-
-        if ($expectedToken === '') {
-            return response()->json([
-                'success' => false,
-                'message' => 'Token sinkronisasi belum dikonfigurasi.',
-            ], 503);
-        }
-
-        if (
-            $providedToken === '' ||
-            ! hash_equals($expectedToken, $providedToken)
-        ) {
+        if (!$token || !$authorization || !hash_equals($token, $authorization)) {
             return response()->json([
                 'success' => false,
                 'message' => 'Unauthorized.',
             ], 401);
         }
 
-        /*
-        |--------------------------------------------------------------------------
-        | 2. Validasi Payload
-        |--------------------------------------------------------------------------
-        */
-
-        $validated = $request->validate([
-            'employees' => [
-                'required',
-                'array',
-                'min:1',
-            ],
-
-            'employees.*.name' => [
-                'required',
-                'string',
-                'max:255',
-            ],
-
-            'employees.*.gender' => [
-                'nullable',
-                'string',
-                'max:255',
-            ],
-
-            'employees.*.job_group' => [
-                'nullable',
-                'string',
-                'max:255',
-            ],
-
-            'employees.*.assigned_complex' => [
-                'nullable',
-                'string',
-                'max:255',
-            ],
-
-            'employees.*.nipic' => [
-                'required',
-                'string',
-                'max:255',
-                'distinct:ignore_case',
-            ],
-
-            'dry_run' => [
-                'sometimes',
-                'boolean',
-            ],
-
-            'confirm_deletions' => [
-                'sometimes',
-                'boolean',
-            ],
+        $validator = Validator::make($request->all(), [
+            'employees' => ['required', 'array', 'min:1'],
+            'employees.*.name' => ['required', 'string', 'max:255'],
+            'employees.*.gender' => ['nullable', 'string', 'max:100'],
+            'employees.*.job_group' => ['nullable', 'string', 'max:255'],
+            'employees.*.assigned_complex' => ['nullable', 'string', 'max:255'],
+            'employees.*.nipic' => ['nullable', 'string', 'max:100'],
+            'dry_run' => ['sometimes', 'boolean'],
+            'confirm_deletions' => ['sometimes', 'boolean'],
         ]);
 
-        /*
-        |--------------------------------------------------------------------------
-        | 3. Normalisasi NIPic
-        |--------------------------------------------------------------------------
-        */
-
-        $employees = collect($validated['employees'])
-            ->map(function ($data) {
-                return [
-                    'name' => trim($data['name']),
-                    'gender' => isset($data['gender'])
-                        ? trim($data['gender']) ?: null
-                        : null,
-                    'job_group' => isset($data['job_group'])
-                        ? trim($data['job_group']) ?: null
-                        : null,
-                    'assigned_complex' => isset($data['assigned_complex'])
-                        ? trim($data['assigned_complex']) ?: null
-                        : null,
-                    'nipic' => trim($data['nipic']),
-                ];
-            });
-
-        if ($employees->contains(fn ($data) => $data['nipic'] === '')) {
+        if ($validator->fails()) {
             return response()->json([
                 'success' => false,
-                'message' => 'NIPic tidak boleh kosong.',
+                'message' => 'Validasi data gagal.',
+                'errors' => $validator->errors(),
             ], 422);
         }
-
-        $activeNipics = $employees
-            ->pluck('nipic')
-            ->map(fn ($nipic) => strtoupper($nipic))
-            ->unique()
-            ->values();
-
-        /*
-        |--------------------------------------------------------------------------
-        | 4. Hitung Perubahan
-        |--------------------------------------------------------------------------
-        */
-
-        $existingNipics = Employee::query()
-            ->pluck('nipic')
-            ->map(fn ($nipic) => strtoupper(trim($nipic)));
-
-        $created = $activeNipics
-            ->diff($existingNipics)
-            ->count();
-
-        $updated = $activeNipics
-            ->intersect($existingNipics)
-            ->count();
-
-        $deleted = $existingNipics
-            ->diff($activeNipics)
-            ->count();
 
         $dryRun = $request->boolean('dry_run', true);
         $confirmDeletions = $request->boolean('confirm_deletions', false);
 
-        /*
-        |--------------------------------------------------------------------------
-        | 5. Mode Simulasi
-        |--------------------------------------------------------------------------
-        */
+        $incoming = collect($request->input('employees'))
+            ->map(function ($item) {
+                return [
+                    'name' => trim($item['name']),
+                    'gender' => $this->nullableValue($item['gender'] ?? null),
+                    'job_group' => $this->nullableValue($item['job_group'] ?? null),
+                    'assigned_complex' => $this->nullableValue($item['assigned_complex'] ?? null),
+                    'nipic' => $this->nullableValue($item['nipic'] ?? null),
+                ];
+            });
 
+        // Pastikan tidak ada nama kosong setelah trim.
+        if ($incoming->contains(fn ($item) => $item['name'] === '')) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Terdapat baris dengan nama kosong.',
+            ], 422);
+        }
+
+        $employees = Employee::all();
+
+        $matchedIds = [];
+        $updates = [];
+        $creates = [];
+
+        foreach ($incoming as $item) {
+
+            $normalizedName = $this->normalize($item['name']);
+
+            $allSameName = $employees->filter(function ($employee) use ($normalizedName) {
+                return $this->normalize($employee->name) === $normalizedName;
+            });
+
+            $candidates = $allSameName->filter(function ($employee) use ($matchedIds) {
+                return !in_array($employee->id, $matchedIds, true);
+            });
+
+            $match = null;
+
+            if ($allSameName->count() <= 1) {
+                // Nama hanya satu: cocokkan berdasarkan nama.
+                $match = $candidates->first();
+            } else {
+                // Nama ganda: wajib cocokkan kompleks dan kelompok jabatan.
+                $exactMatches = $candidates->filter(function ($employee) use ($item) {
+                    return $this->normalize($employee->assigned_complex)
+                            === $this->normalize($item['assigned_complex'])
+                        && $this->normalize($employee->job_group)
+                            === $this->normalize($item['job_group']);
+                });
+
+                if ($exactMatches->count() === 1) {
+                    $match = $exactMatches->first();
+                } else {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Sinkronisasi dihentikan karena nama ganda tidak dapat dicocokkan dengan aman.',
+                        'employee' => $item['name'],
+                        'complex' => $item['assigned_complex'],
+                        'job_group' => $item['job_group'],
+                    ], 422);
+                }
+            }
+
+            if ($match) {
+                $matchedIds[] = $match->id;
+                $updates[] = [
+                    'id' => $match->id,
+                    'data' => $item,
+                ];
+            } else {
+                $creates[] = $item;
+            }
+        }
+
+        $deleted = $employees
+            ->whereNotIn('id', $matchedIds)
+            ->values();
+
+        $summary = [
+            'total' => $incoming->count(),
+            'created' => count($creates),
+            'updated' => count($updates),
+            'to_be_deleted' => $deleted->count(),
+        ];
+
+        // Simulasi: tidak mengubah database.
         if ($dryRun) {
             return response()->json([
                 'success' => true,
                 'dry_run' => true,
-                'message' => 'Simulasi berhasil. Database tidak diubah.',
-                'summary' => [
-                    'total' => $employees->count(),
-                    'created' => $created,
-                    'updated' => $updated,
-                    'deleted' => $deleted,
-                ],
+                'message' => 'Simulasi sinkronisasi berhasil.',
+                'summary' => $summary,
+                'deleted_employees' => $deleted->map(fn ($employee) => [
+                    'name' => $employee->name,
+                    'assigned_complex' => $employee->assigned_complex,
+                    'job_group' => $employee->job_group,
+                ])->values(),
             ]);
         }
 
-        /*
-        |--------------------------------------------------------------------------
-        | 6. Sinkronisasi Aktual
-        |--------------------------------------------------------------------------
-        */
-
         DB::transaction(function () use (
-            $employees,
-            $activeNipics,
+            $updates,
+            $creates,
+            $deleted,
             $confirmDeletions
         ) {
-            foreach ($employees as $data) {
-                Employee::updateOrCreate(
-                    [
-                        'nipic' => $data['nipic'],
-                    ],
-                    [
-                        'name' => $data['name'],
-                        'gender' => $data['gender'],
-                        'job_group' => $data['job_group'],
-                        'assigned_complex' => $data['assigned_complex'],
-                    ]
-                );
+            foreach ($updates as $update) {
+                Employee::whereKey($update['id'])->update($update['data']);
             }
 
-            // Penghapusan hanya dilakukan jika dikonfirmasi secara eksplisit.
+            foreach ($creates as $data) {
+                Employee::create($data);
+            }
+
             if ($confirmDeletions) {
-                Employee::query()
-                    ->whereNotIn('nipic', $employees->pluck('nipic'))
-                    ->delete();
+                Employee::whereIn('id', $deleted->pluck('id'))->delete();
             }
         });
 
         return response()->json([
             'success' => true,
             'dry_run' => false,
-            'message' => 'Sinkronisasi karyawan berhasil.',
+            'message' => 'Sinkronisasi berhasil.',
             'summary' => [
-                'total' => $employees->count(),
-                'created' => $created,
-                'updated' => $updated,
-                'deleted' => $confirmDeletions ? $deleted : 0,
-                'deletion_confirmed' => $confirmDeletions,
+                'total' => count($updates) + count($creates),
+                'created' => count($creates),
+                'updated' => count($updates),
+                'deleted' => $confirmDeletions ? $deleted->count() : 0,
             ],
         ]);
+    }
+
+    private function normalize(?string $value): string
+    {
+        return mb_strtolower(trim(preg_replace('/\s+/', ' ', $value ?? '')));
+    }
+
+    private function nullableValue(?string $value): ?string
+    {
+        $value = trim($value ?? '');
+
+        return $value === '' ? null : $value;
     }
 }
