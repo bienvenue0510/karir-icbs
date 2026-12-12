@@ -10,7 +10,12 @@ class EmployeeSyncController extends Controller
 {
     public function sync(Request $request)
     {
-        // Autentikasi Bearer Token
+        /*
+        |--------------------------------------------------------------------------
+        | 1. Autentikasi Bearer Token
+        |--------------------------------------------------------------------------
+        */
+
         $expectedToken = (string) config('services.employee_sync.token');
         $providedToken = (string) $request->bearerToken();
 
@@ -31,7 +36,12 @@ class EmployeeSyncController extends Controller
             ], 401);
         }
 
-        // Validasi data dari Spreadsheet
+        /*
+        |--------------------------------------------------------------------------
+        | 2. Validasi Payload
+        |--------------------------------------------------------------------------
+        */
+
         $validated = $request->validate([
             'employees' => [
                 'required',
@@ -69,57 +79,142 @@ class EmployeeSyncController extends Controller
                 'max:255',
                 'distinct:ignore_case',
             ],
+
+            'dry_run' => [
+                'sometimes',
+                'boolean',
+            ],
+
+            'confirm_deletions' => [
+                'sometimes',
+                'boolean',
+            ],
         ]);
 
-        $created = 0;
-        $updated = 0;
-        $deleted = 0;
+        /*
+        |--------------------------------------------------------------------------
+        | 3. Normalisasi NIPic
+        |--------------------------------------------------------------------------
+        */
+
+        $employees = collect($validated['employees'])
+            ->map(function ($data) {
+                return [
+                    'name' => trim($data['name']),
+                    'gender' => isset($data['gender'])
+                        ? trim($data['gender']) ?: null
+                        : null,
+                    'job_group' => isset($data['job_group'])
+                        ? trim($data['job_group']) ?: null
+                        : null,
+                    'assigned_complex' => isset($data['assigned_complex'])
+                        ? trim($data['assigned_complex']) ?: null
+                        : null,
+                    'nipic' => trim($data['nipic']),
+                ];
+            });
+
+        if ($employees->contains(fn ($data) => $data['nipic'] === '')) {
+            return response()->json([
+                'success' => false,
+                'message' => 'NIPic tidak boleh kosong.',
+            ], 422);
+        }
+
+        $activeNipics = $employees
+            ->pluck('nipic')
+            ->map(fn ($nipic) => strtoupper($nipic))
+            ->unique()
+            ->values();
+
+        /*
+        |--------------------------------------------------------------------------
+        | 4. Hitung Perubahan
+        |--------------------------------------------------------------------------
+        */
+
+        $existingNipics = Employee::query()
+            ->pluck('nipic')
+            ->map(fn ($nipic) => strtoupper(trim($nipic)));
+
+        $created = $activeNipics
+            ->diff($existingNipics)
+            ->count();
+
+        $updated = $activeNipics
+            ->intersect($existingNipics)
+            ->count();
+
+        $deleted = $existingNipics
+            ->diff($activeNipics)
+            ->count();
+
+        $dryRun = $request->boolean('dry_run', true);
+        $confirmDeletions = $request->boolean('confirm_deletions', false);
+
+        /*
+        |--------------------------------------------------------------------------
+        | 5. Mode Simulasi
+        |--------------------------------------------------------------------------
+        */
+
+        if ($dryRun) {
+            return response()->json([
+                'success' => true,
+                'dry_run' => true,
+                'message' => 'Simulasi berhasil. Database tidak diubah.',
+                'summary' => [
+                    'total' => $employees->count(),
+                    'created' => $created,
+                    'updated' => $updated,
+                    'deleted' => $deleted,
+                ],
+            ]);
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | 6. Sinkronisasi Aktual
+        |--------------------------------------------------------------------------
+        */
 
         DB::transaction(function () use (
-            $validated,
-            &$created,
-            &$updated,
-            &$deleted
+            $employees,
+            $activeNipics,
+            $confirmDeletions
         ) {
-            $activeNipics = collect($validated['employees'])
-                ->map(fn ($data) => trim($data['nipic']))
-                ->all();
-
-            // Buat pegawai baru atau perbarui data yang sudah ada
-            foreach ($validated['employees'] as $data) {
-                $employee = Employee::updateOrCreate(
+            foreach ($employees as $data) {
+                Employee::updateOrCreate(
                     [
-                        'nipic' => trim($data['nipic']),
+                        'nipic' => $data['nipic'],
                     ],
                     [
-                        'name' => trim($data['name']),
-                        'gender' => $data['gender'] ?? null,
-                        'job_group' => $data['job_group'] ?? null,
-                        'assigned_complex' => $data['assigned_complex'] ?? null,
+                        'name' => $data['name'],
+                        'gender' => $data['gender'],
+                        'job_group' => $data['job_group'],
+                        'assigned_complex' => $data['assigned_complex'],
                     ]
                 );
-
-                if ($employee->wasRecentlyCreated) {
-                    $created++;
-                } else {
-                    $updated++;
-                }
             }
 
-            // Hapus pegawai yang sudah tidak ada di Spreadsheet
-            $deleted = Employee::query()
-                ->whereNotIn('nipic', $activeNipics)
-                ->delete();
+            // Penghapusan hanya dilakukan jika dikonfirmasi secara eksplisit.
+            if ($confirmDeletions) {
+                Employee::query()
+                    ->whereNotIn('nipic', $employees->pluck('nipic'))
+                    ->delete();
+            }
         });
 
         return response()->json([
             'success' => true,
+            'dry_run' => false,
             'message' => 'Sinkronisasi karyawan berhasil.',
             'summary' => [
-                'total' => count($validated['employees']),
+                'total' => $employees->count(),
                 'created' => $created,
                 'updated' => $updated,
-                'deleted' => $deleted,
+                'deleted' => $confirmDeletions ? $deleted : 0,
+                'deletion_confirmed' => $confirmDeletions,
             ],
         ]);
     }
