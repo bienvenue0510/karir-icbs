@@ -8,19 +8,23 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('employee_assessments', function (Blueprint $table) {
-            $table->foreignId('employee_id')
-                ->nullable()
-                ->constrained('employees')
-                ->nullOnDelete();
-        });
+        if (!Schema::hasColumn('employee_assessments', 'employee_id')) {
+            Schema::table('employee_assessments', function (Blueprint $table) {
+                $table->foreignId('employee_id')
+                    ->nullable()
+                    ->constrained('employees')
+                    ->nullOnDelete();
+            });
+        }
     }
 
     public function down(): void
     {
-        Schema::table('employee_assessments', function (Blueprint $table) {
-            $table->dropForeign(['employee_id']);
-            $table->dropColumn('employee_id');
-        });
+        if (Schema::hasColumn('employee_assessments', 'employee_id')) {
+            Schema::table('employee_assessments', function (Blueprint $table) {
+                $table->dropForeign(['employee_id']);
+                $table->dropColumn('employee_id');
+            });
+        }
     }
 };
