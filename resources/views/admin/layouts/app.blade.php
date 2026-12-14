@@ -94,6 +94,14 @@
                         Pendaftar
                     </a>
 
+                    <a
+                        href="{{ route('admin.employee-assessments.index') }}"
+                        onclick="closeSidebarOnMobile()"
+                        class="flex items-center rounded-xl px-3 py-2.5 text-sm font-medium transition
+                        {{ request()->routeIs('admin.employee-assessments.*') ? 'bg-white/10 text-white' : 'text-white/60 hover:bg-white/5 hover:text-white' }}"
+                    >
+                        Asesmen Pegawai
+                    </a>
 
                     <a
                         href="{{ route('lowongan.index') }}"

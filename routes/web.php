@@ -2,12 +2,20 @@
 
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\ApplicationController as AdminApplicationController;
-use App\Http\Controllers\ApplicationController;
+use App\Http\Controllers\Admin\EmployeeAssessmentController;
 use App\Http\Controllers\Admin\JobPostingController;
+use App\Http\Controllers\ApplicationController;
 use App\Http\Controllers\AssessmentController;
 use App\Models\Application;
 use App\Models\JobPosting;
 use Illuminate\Support\Facades\Route;
+
+
+/*
+|--------------------------------------------------------------------------
+| PUBLIC ROUTES
+|--------------------------------------------------------------------------
+*/
 
 Route::get('/', function () {
 
@@ -22,6 +30,7 @@ Route::get('/', function () {
         ->get();
 
     return view('home', compact('jobs'));
+
 });
 
 
@@ -37,10 +46,8 @@ Route::get('/lowongan', function () {
         ->latest('id')
         ->get();
 
-    return view(
-        'jobs.index',
-        compact('jobs')
-    );
+    return view('jobs.index', compact('jobs'));
+
 })->name('jobs.index');
 
 
@@ -50,15 +57,25 @@ Route::get('/lamar', [ApplicationController::class, 'create'])
 Route::post('/lamar', [ApplicationController::class, 'store'])
     ->name('applications.store');
 
-/* Asesmen Pegawai */
+
+/*
+|--------------------------------------------------------------------------
+| EMPLOYEE ASSESSMENT PUBLIC ROUTES
+|--------------------------------------------------------------------------
+*/
 
 Route::get('/asesment-1', [AssessmentController::class, 'create'])
     ->name('assessments.first.create');
 
 Route::post('/asesment-1', [AssessmentController::class, 'store'])
     ->name('assessments.first.store');
-    
-/* Admin Authentication */
+
+
+/*
+|--------------------------------------------------------------------------
+| ADMIN AUTHENTICATION
+|--------------------------------------------------------------------------
+*/
 
 Route::get('/admin/login', [AuthController::class, 'showLogin'])
     ->name('admin.login');
@@ -71,9 +88,19 @@ Route::post('/admin/logout', [AuthController::class, 'logout'])
     ->name('admin.logout');
 
 
-/* Admin Panel */
+/*
+|--------------------------------------------------------------------------
+| ADMIN PANEL
+|--------------------------------------------------------------------------
+*/
 
 Route::middleware('auth')->prefix('admin')->group(function () {
+
+    /*
+    |--------------------------------------------------------------------------
+    | DASHBOARD
+    |--------------------------------------------------------------------------
+    */
 
     Route::get('/', function () {
 
@@ -88,9 +115,7 @@ Route::middleware('auth')->prefix('admin')->group(function () {
             ->latest('id')
             ->get();
 
-        $totalPendaftar = $lowonganAktif->sum(
-            'applications_count'
-        );
+        $totalPendaftar = $lowonganAktif->sum('applications_count');
 
         $pendaftarBaru = Application::query()
             ->whereDate('created_at', $today)
@@ -119,19 +144,48 @@ Route::middleware('auth')->prefix('admin')->group(function () {
     })->name('admin.dashboard');
 
 
-    Route::get(
-        '/pendaftar',
-        [AdminApplicationController::class, 'index']
-    )->name('admin.applications.index');
+    /*
+    |--------------------------------------------------------------------------
+    | APPLICATION MANAGEMENT
+    |--------------------------------------------------------------------------
+    */
+
+    Route::get('/pendaftar', [AdminApplicationController::class, 'index'])
+        ->name('admin.applications.index');
+
+    Route::delete('/pendaftar/{application}', [AdminApplicationController::class, 'destroy'])
+        ->name('admin.applications.destroy');
 
 
-    Route::delete(
-        '/pendaftar/{application}',
-        [AdminApplicationController::class, 'destroy']
-    )->name('admin.applications.destroy');
-
+    /*
+    |--------------------------------------------------------------------------
+    | JOB POSTING MANAGEMENT
+    |--------------------------------------------------------------------------
+    */
 
     Route::resource('lowongan', JobPostingController::class)
         ->except(['show']);
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | EMPLOYEE ASSESSMENT MANAGEMENT
+    |--------------------------------------------------------------------------
+    */
+
+    Route::get(
+        '/asesmen-pegawai',
+        [EmployeeAssessmentController::class, 'index']
+    )->name('admin.employee-assessments.index');
+
+    Route::get(
+        '/asesmen-pegawai/export',
+        [EmployeeAssessmentController::class, 'export']
+    )->name('admin.employee-assessments.export');
+
+    Route::get(
+        '/asesmen-pegawai/{employeeAssessment}',
+        [EmployeeAssessmentController::class, 'show']
+    )->name('admin.employee-assessments.show');
 
 });
