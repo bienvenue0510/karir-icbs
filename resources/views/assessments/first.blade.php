@@ -8,7 +8,6 @@
 
     {{-- Background Doodles --}}
     <div class="pointer-events-none absolute inset-0 overflow-hidden">
-
         <svg class="absolute -left-16 top-10 h-64 w-64 text-[#17365D]/15" viewBox="0 0 200 200" fill="none">
             <path d="M40 120C65 95 75 55 115 45C145 38 165 55 155 80C145 105 105 110 85 135C70 154 50 155 40 140C35 133 35 126 40 120Z" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
             <path d="M65 130C90 115 110 90 125 65" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
@@ -46,24 +45,7 @@
             <path d="M85 105L105 85L125 105L145 85L165 105" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
             <circle cx="65" cy="180" r="7" fill="currentColor"/>
             <circle cx="190" cy="155" r="7" fill="currentColor"/>
-            <path d="M185 65C190 55 205 55 210 65C215 75 205 85 197 92C189 85 180 75 185 65Z" stroke="currentColor" stroke-width="3"/>
         </svg>
-
-        <svg class="absolute left-[7%] top-[30%] h-28 w-28 text-[#17365D]/15" viewBox="0 0 120 120" fill="none">
-            <path d="M20 70C35 55 45 35 65 30C82 26 95 38 90 52C85 66 65 72 50 82" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
-            <circle cx="82" cy="28" r="5" stroke="currentColor" stroke-width="2"/>
-        </svg>
-
-        <svg class="absolute right-[7%] bottom-[28%] h-32 w-32 text-[#F15A24]/15" viewBox="0 0 130 130" fill="none">
-            <path d="M25 80C45 65 50 40 70 35C88 31 103 45 96 60" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
-            <path d="M75 25L80 35L91 37L83 45L85 56L75 51L65 56L67 45L59 37L70 35L75 25Z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
-        </svg>
-
-        <div class="absolute left-[12%] top-[38%] h-2 w-2 rounded-full bg-[#F15A24]/15"></div>
-        <div class="absolute left-[15%] top-[41%] h-1.5 w-1.5 rounded-full bg-[#17365D]/15"></div>
-        <div class="absolute right-[13%] top-[32%] h-2 w-2 rounded-full bg-[#F15A24]/15"></div>
-        <div class="absolute right-[17%] top-[35%] h-1.5 w-1.5 rounded-full bg-[#17365D]/15"></div>
-
     </div>
 
     {{-- Main Content --}}
@@ -71,7 +53,6 @@
 
         {{-- Page Header --}}
         <header class="mb-8 text-center">
-
             <div class="mb-5 inline-flex items-center gap-2 rounded-full border border-[#17365D]/10 bg-white px-4 py-2 shadow-sm">
                 <span class="h-2 w-2 rounded-full bg-[#F15A24]"></span>
                 <span class="text-xs font-bold uppercase tracking-[0.18em] text-[#17365D]">
@@ -86,8 +67,50 @@
             <p class="mt-3 text-sm leading-relaxed text-gray-500 sm:text-base">
                 Formulir Asesmen Pegawai ICBS Payakumbuh
             </p>
-
         </header>
+
+        {{-- NOTIFIKASI SUKSES --}}
+        @if (session('success'))
+            <div id="successMessage" class="mb-6 rounded-xl border border-green-200 bg-green-50 p-5 shadow-sm">
+                <div class="flex items-start gap-3">
+                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-green-100 text-green-700">
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <path d="M5 12l5 5L20 7" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="font-bold text-green-800">Berhasil!</p>
+                        <p class="mt-1 text-sm leading-relaxed text-green-700">
+                            {{ session('success') }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        @endif
+
+        {{-- NOTIFIKASI VALIDASI --}}
+        @if ($errors->any())
+            <div id="errorMessage" class="mb-6 rounded-xl border border-red-200 bg-red-50 p-5 shadow-sm">
+                <div class="flex items-start gap-3">
+                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-red-100 text-red-700">
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 8v4m0 4h.01M10.3 3.86L1.82 18a2 2 0 001.7 3h16.96a2 2 0 001.7-3L13.7 3.86a2 2 0 00-3.4 0z" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <p class="font-bold text-red-800">Formulir belum berhasil dikirim</p>
+                        <p class="mt-1 text-sm text-red-700">
+                            Mohon periksa kembali bagian berikut:
+                        </p>
+                        <ul class="mt-2 list-inside list-disc space-y-1 text-sm text-red-700">
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        @endif
 
         {{-- Form Card --}}
         <section class="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-[0_12px_45px_rgba(23,54,93,0.07)]">
@@ -100,10 +123,14 @@
                     Silakan lengkapi formulir asesmen sesuai dengan kondisi dan data diri Asatidz/Zah.
                 </p>
 
-                <form action="{{ route('assessments.first.store') }}" method="POST" id="assessmentForm" class="mt-7 space-y-8">
+                <form action="{{ route('assessments.first.store') }}"
+                      method="POST"
+                      id="assessmentForm"
+                      class="mt-7 space-y-8">
+
                     @csrf
 
-                    {{-- IDENTITAS --}}
+                    {{-- IDENTITAS PEGAWAI --}}
                     <div class="space-y-5">
 
                         <div class="relative">
@@ -116,26 +143,34 @@
                                 id="employeeSearch"
                                 autocomplete="off"
                                 placeholder="Cari nama pegawai..."
+                                value=""
                                 class="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-700 outline-none transition focus:border-[#17365D] focus:ring-2 focus:ring-[#17365D]/10"
                             >
 
-                            <input type="hidden" name="employee_id" id="employee_id" value="{{ old('employee_id') }}">
+                            <input
+                                type="hidden"
+                                name="employee_id"
+                                id="employee_id"
+                                value="{{ old('employee_id') }}"
+                            >
 
-                            <div id="employeeDropdown" class="absolute z-20 mt-2 hidden max-h-60 w-full overflow-y-auto rounded-xl border border-gray-200 bg-white shadow-xl"></div>
+                            <div id="employeeDropdown"
+                                 class="absolute z-20 mt-2 hidden max-h-60 w-full overflow-y-auto rounded-xl border border-gray-200 bg-white shadow-xl">
+                            </div>
 
                             @error('employee_id')
                                 <p class="mt-2 text-xs text-red-600">{{ $message }}</p>
                             @enderror
 
-                            @if($employees->isEmpty())
+                            @if ($employees->isEmpty())
                                 <p class="mt-2 text-xs text-red-600">
                                     Data pegawai belum tersedia. Silakan hubungi administrator.
                                 </p>
                             @endif
                         </div>
 
+                        {{-- IDENTITAS OTOMATIS --}}
                         <div class="grid gap-5 sm:grid-cols-2">
-
                             <div>
                                 <label class="mb-2 block text-sm font-semibold text-gray-700">Jenis Kelamin</label>
                                 <input type="text" id="employeeGender" readonly placeholder="Jenis Kelamin"
@@ -159,7 +194,6 @@
                                 <input type="text" id="employeeNipic" readonly placeholder="NIPic"
                                     class="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600 outline-none">
                             </div>
-
                         </div>
                     </div>
 
@@ -171,7 +205,7 @@
                         </p>
 
                         <div class="flex flex-wrap gap-3">
-                            @foreach(['YA', 'TIDAK'] as $option)
+                            @foreach (['YA', 'TIDAK'] as $option)
                                 <label class="flex cursor-pointer items-center gap-2 rounded-xl border border-gray-200 px-5 py-3 text-sm font-semibold text-gray-700 transition hover:border-[#17365D] has-[:checked]:border-[#17365D] has-[:checked]:bg-[#17365D]/5">
                                     <input type="radio" name="will_continue_working" value="{{ $option }}" required
                                         class="accent-[#17365D]"
@@ -189,8 +223,7 @@
                     {{-- PERTANYAAN 2 --}}
                     <div id="reasonContainer" class="hidden">
                         <label for="reason_not_continuing" class="mb-2 block text-sm font-semibold text-gray-800">
-                            Sebutkan alasannya.
-                            <span class="text-red-500">*</span>
+                            Sebutkan alasannya. <span class="text-red-500">*</span>
                         </label>
 
                         <textarea name="reason_not_continuing" id="reason_not_continuing" rows="3"
@@ -210,7 +243,7 @@
                         </p>
 
                         <div class="flex flex-wrap gap-3">
-                            @foreach(['YA', 'TIDAK'] as $option)
+                            @foreach (['YA', 'TIDAK'] as $option)
                                 <label class="flex cursor-pointer items-center gap-2 rounded-xl border border-gray-200 px-5 py-3 text-sm font-semibold text-gray-700 transition hover:border-[#17365D] has-[:checked]:border-[#17365D] has-[:checked]:bg-[#17365D]/5">
                                     <input type="radio" name="will_continue_study" value="{{ $option }}" required
                                         class="accent-[#17365D]"
@@ -249,7 +282,7 @@
                         </p>
 
                         <div class="flex flex-wrap gap-3">
-                            @foreach(['YA', 'TIDAK'] as $option)
+                            @foreach (['YA', 'TIDAK'] as $option)
                                 <label class="flex cursor-pointer items-center gap-2 rounded-xl border border-gray-200 px-5 py-3 text-sm font-semibold text-gray-700 transition hover:border-[#17365D] has-[:checked]:border-[#17365D] has-[:checked]:bg-[#17365D]/5">
                                     <input type="radio" name="will_apply_elsewhere" value="{{ $option }}" required
                                         class="accent-[#17365D]"
@@ -317,19 +350,22 @@
 
                     {{-- SUBMIT --}}
                     <div class="border-t border-gray-100 pt-6">
-
                         <button type="submit" id="submitButton"
                             class="flex w-full items-center justify-center gap-2 rounded-xl bg-[#17365D] px-6 py-4 text-sm font-bold text-white shadow-lg shadow-[#17365D]/15 transition hover:bg-[#102945] focus:outline-none focus:ring-4 focus:ring-[#17365D]/20 disabled:cursor-not-allowed disabled:opacity-60">
-                            <span>Kirim Formulir Asesmen</span>
-                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+
+                            <span id="submitButtonText">Kirim Formulir Asesmen</span>
+
+                            <svg id="submitButtonIcon" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <path d="M5 12h14M12 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/>
                             </svg>
                         </button>
 
+                        <p class="mt-3 text-center text-xs text-gray-400">
+                            Pastikan seluruh jawaban telah diisi dengan benar sebelum mengirim formulir.
+                        </p>
                     </div>
 
                 </form>
-
             </div>
         </section>
 
@@ -345,7 +381,8 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-    // DATA PEGAWAI
+
+    // DATA PEGAWAI DARI DATABASE
     const employees = @json($employees);
 
     const searchInput = document.getElementById('employeeSearch');
@@ -357,7 +394,11 @@ document.addEventListener('DOMContentLoaded', function () {
     const complexInput = document.getElementById('employeeComplex');
     const nipicInput = document.getElementById('employeeNipic');
 
-    // DROPDOWN PENCARIAN PEGAWAI
+    const form = document.getElementById('assessmentForm');
+    const submitButton = document.getElementById('submitButton');
+    const submitButtonText = document.getElementById('submitButtonText');
+
+    // PENCARIAN PEGAWAI
     function renderEmployees(keyword = '') {
         const query = keyword.toLowerCase().trim();
 
@@ -379,12 +420,13 @@ document.addEventListener('DOMContentLoaded', function () {
         } else {
             filtered.forEach(employee => {
                 const button = document.createElement('button');
+
                 button.type = 'button';
                 button.className = 'block w-full border-b border-gray-100 px-4 py-3 text-left hover:bg-[#F4F7FA]';
 
                 const name = document.createElement('span');
                 name.className = 'block text-sm font-semibold text-[#17365D]';
-                name.textContent = employee.name;
+                name.textContent = employee.name || '-';
 
                 const detail = document.createElement('span');
                 detail.className = 'mt-1 block text-xs text-gray-400';
@@ -403,9 +445,9 @@ document.addEventListener('DOMContentLoaded', function () {
         dropdown.classList.remove('hidden');
     }
 
-    // PILIH PEGAWAI DAN ISI IDENTITAS
+    // PILIH PEGAWAI
     function selectEmployee(employee) {
-        searchInput.value = employee.name;
+        searchInput.value = employee.name || '';
         employeeIdInput.value = employee.id;
 
         genderInput.value = employee.gender || '';
@@ -417,8 +459,10 @@ document.addEventListener('DOMContentLoaded', function () {
         searchInput.classList.remove('border-red-500');
     }
 
+    // HAPUS IDENTITAS JIKA NAMA DIUBAH
     function clearEmployee() {
         employeeIdInput.value = '';
+
         genderInput.value = '';
         jobGroupInput.value = '';
         complexInput.value = '';
@@ -443,7 +487,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
-    // PULIHKAN DATA PEGAWAI SETELAH VALIDASI GAGAL
+    // PULIHKAN PEGAWAI SETELAH VALIDASI GAGAL
     const oldEmployeeId = employeeIdInput.value;
 
     if (oldEmployeeId) {
@@ -456,7 +500,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
-    // PERTANYAAN LANJUTAN OTOMATIS
+    // PERTANYAAN LANJUTAN
     function toggleField(radioName, containerId, textareaId, expectedValue) {
         const selected = document.querySelector(
             `input[name="${radioName}"]:checked`
@@ -500,27 +544,42 @@ document.addEventListener('DOMContentLoaded', function () {
         input.addEventListener('change', updateConditionalFields);
     });
 
-    // Jalankan saat halaman pertama kali dibuka
     updateConditionalFields();
 
-    // VALIDASI SEBELUM KIRIM
-    const form = document.getElementById('assessmentForm');
-    const submitButton = document.getElementById('submitButton');
-
+    // VALIDASI DAN STATUS PENGIRIMAN
     form.addEventListener('submit', function (event) {
+
         if (!employeeIdInput.value) {
             event.preventDefault();
 
             searchInput.focus();
             searchInput.classList.add('border-red-500');
 
-            alert('Silakan pilih nama pegawai terlebih dahulu.');
+            alert('Silakan pilih nama pegawai dari daftar pencarian terlebih dahulu.');
+
             return;
         }
 
+        // Cegah pengiriman berulang
         submitButton.disabled = true;
-        submitButton.querySelector('span').textContent = 'Mengirim formulir...';
+        submitButtonText.textContent = 'Mengirim formulir...';
     });
+
+    // ARAHKAN KE NOTIFIKASI JIKA ADA PESAN
+    const errorMessage = document.getElementById('errorMessage');
+    const successMessage = document.getElementById('successMessage');
+
+    if (errorMessage || successMessage) {
+        const message = errorMessage || successMessage;
+
+        setTimeout(() => {
+            message.scrollIntoView({
+                behavior: 'smooth',
+                block: 'center'
+            });
+        }, 200);
+    }
+
 });
 </script>
 
