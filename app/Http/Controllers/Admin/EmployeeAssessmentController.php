@@ -49,6 +49,17 @@ class EmployeeAssessmentController extends Controller
             ->latest();
     }
 
+    /*Method Destroy */
+    public function destroy(EmployeeAssessment $employeeAssessment)
+    {
+        $employeeName = $employeeAssessment->employee_name;
+
+        $employeeAssessment->delete();
+
+        return redirect()
+            ->route('admin.employee-assessments.index')
+            ->with('success', "Hasil asesmen atas nama {$employeeName} berhasil dihapus.");
+    }
 
     /**
      * Halaman daftar asesmen.

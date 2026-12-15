@@ -188,4 +188,9 @@ Route::middleware('auth')->prefix('admin')->group(function () {
         [EmployeeAssessmentController::class, 'show']
     )->name('admin.employee-assessments.show');
 
+    Route::delete(
+        '/asesmen-pegawai/{employeeAssessment}',
+        [EmployeeAssessmentController::class, 'destroy']
+    )->name('admin.employee-assessments.destroy');
+
 });

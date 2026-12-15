@@ -15,6 +15,12 @@
 
 <div class="space-y-6">
 
+    @if(session('success'))
+        <div class="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm font-medium text-green-700">
+            {{ session('success') }}
+        </div>
+    @endif
+
     {{-- STATISTIK --}}
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
 
@@ -347,15 +353,31 @@
                                 {{ $assessment->created_at?->format('d/m/Y H:i') ?? '-' }}
                             </td>
 
-                            <td class="px-5 py-4 text-right">
+                            <td class="px-5 py-4">
+                                <div class="flex items-center justify-end gap-2">
 
-                                <a
-                                    href="{{ route('admin.employee-assessments.show', $assessment) }}"
-                                    class="inline-flex rounded-lg bg-[#17365D]/5 px-3 py-2 text-xs font-semibold text-[#17365D] hover:bg-[#17365D]/10"
-                                >
-                                    Lihat Detail
-                                </a>
+                                    <a
+                                        href="{{ route('admin.employee-assessments.show', $assessment) }}"
+                                        class="inline-flex rounded-lg bg-[#17365D]/5 px-3 py-2 text-xs font-semibold text-[#17365D] hover:bg-[#17365D]/10"
+                                    >
+                                        Lihat Detail
+                                    </a>
+                                    <form
+                                        method="POST"
+                                        action="{{ route('admin.employee-assessments.destroy', $assessment) }}"
+                                        onsubmit="return confirm('Yakin ingin menghapus hasil asesmen atas nama {{ addslashes($assessment->employee_name) }}? Data jawaban yang dihapus tidak dapat dikembalikan.')"
+                                    >
+                                        @csrf
+                                        @method('DELETE')
+                                        <button
+                                            type="submit"
+                                            class="inline-flex rounded-lg bg-red-50 px-3 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-100"
+                                        >
+                                        Hapus
+                                        </button>
+                                    </form>
 
+                                </div>
                             </td>
 
                         </tr>
