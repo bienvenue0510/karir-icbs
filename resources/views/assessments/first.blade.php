@@ -51,23 +51,29 @@
     {{-- Main Content --}}
     <div class="relative mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
 
-        {{-- Page Header --}}
-        <header class="mb-8 text-center">
-            <div class="mb-5 inline-flex items-center gap-2 rounded-full border border-[#17365D]/10 bg-white px-4 py-2 shadow-sm">
-                <span class="h-2 w-2 rounded-full bg-[#F15A24]"></span>
-                <span class="text-xs font-bold uppercase tracking-[0.18em] text-[#17365D]">
-                    ICBS Payakumbuh
-                </span>
-            </div>
+            {{-- Page Header --}}
+            <header class="mb-8 text-center">
 
-            <h1 class="text-3xl font-extrabold tracking-tight text-[#17365D] sm:text-4xl">
-                Asesmen Pegawai
-            </h1>
+                {{-- Logo SDM: Berdiri Sendiri --}}
+                <div class="mb-3 flex justify-center">
+                    <img
+                        src="{{ asset('pictures/sdm.png') }}"
+                        alt="Logo SDM ICBS"
+                        class="h-16 w-auto object-contain"
+                    >
+                </div>
 
-            <p class="mt-3 text-sm leading-relaxed text-gray-500 sm:text-base">
-                Formulir Asesmen Pegawai ICBS Payakumbuh
-            </p>
-        </header>
+                {{-- Badge ICBS Payakumbuh --}}
+                <div class="mb-5 inline-flex items-center rounded-full border border-[#17365D]/10 bg-white px-6 py-3 shadow-sm">
+                    <span class="text-xs font-bold uppercase tracking-[0.18em] text-[#17365D]">
+                        ICBS Payakumbuh
+                    </span>
+                </div>
+
+                <h1 class="text-3xl font-extrabold tracking-tight text-[#17365D] sm:text-4xl">
+                    Asesmen Pegawai
+                </h1>
+            </header>
 
         {{-- NOTIFIKASI SUKSES --}}
         @if (session('success'))
