@@ -90,14 +90,15 @@
 
 
                     {{-- Job Information --}}
+
                     <h3 class="mt-6 text-xl font-bold text-[#17365D]">
                         {{ $job->formasi }}
                     </h3>
 
-                    @if ($job->formasi === 'Guru Bidang Studi' && $job->bidang_studi)
+                    @if ($job->formasi === 'Guru Bidang Studi' && $job->bagian)
 
                         <p class="mt-2 text-sm font-medium text-[#F15A24]">
-                            {{ $job->bidang_studi }}
+                            {{ $job->bagian }}
                         </p>
 
                     @elseif ($job->formasi === 'Karyawan' && $job->bagian)
@@ -107,6 +108,7 @@
                         </p>
 
                     @endif
+
 
                     <p class="mt-4 text-sm leading-6 text-slate-500">
                         {{ $job->deskripsi }}
